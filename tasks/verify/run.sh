@@ -2,7 +2,7 @@
 # Suite de aceptacion multi-motor. Una sola orden.
 #
 #   ./run.sh              agua + a11y + tokens + portal + lcp   (el diseno vigente)
-#   ./run.sh agua [grupo] [--motor=webkit|firefox]   solo el diseno de agua
+#   ./run.sh agua [grupo]   solo el diseno de agua (cabe | uso)
 #   ./run.sh selftest     control POSITIVO: la metrica del transform no es ciega
 #   ./run.sh render       los 3 motores arrancan Y PINTAN, con control negativo
 #   ./run.sh probe        reconocimiento del sitio -> probe-results.json

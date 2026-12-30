@@ -51,7 +51,7 @@ Cada post existe en dos idiomas. Si publicas uno solo, el toggle queda inerte. S
    - Mismo card en inglés, mismo orden cronológico.
 
 6. **Portadas `/index.html` y `/en/index.html`**
-   - En `<ul class="posts blog-stack">` van los tres más recientes. Entra el nuevo arriba, sale el último.
+   - En `<div class="blog-stack">` va solo el post más reciente: enlace, título, una frase y fecha. Reemplázalo.
 
 7. **Actualizar `/src/i18n/slug-map.json`**
    - Añadir `"<slug-es>": "<slug-en>"` en orden alfabético.
@@ -95,7 +95,9 @@ Publica solo después de tener ambas versiones. Un toggle a una página inexiste
 ## Las portadas (diseño de agua)
 
 - `src/agua.js` simula el agua en la tarjeta gráfica: superficie, letras del nombre y fotos. Sin WebGL 2 quedan las fotos normales.
-- `src/script.js` elige las fotos del fondo. Cada sección dice cuáles en `data-fotos` y de qué lado en `data-lado`.
+- `src/script.js` elige las fotos del fondo. Cada sección dice cuáles en `data-fotos`, de qué lado en `data-lado` y cuál en modo serio en `data-serio` (sin repetir).
+- El tapón vacía la piscina y deja el modo serio (`html.seco`, al final de `style.css`); la pluma la vuelve a llenar.
+- Todo tiene que caber en una pantalla: si agregas texto, corre la prueba de abajo.
 - Para añadir una foto: `src/images/agua/<nombre>.avif` y `.webp` a 1080x1440, `<nombre>-m.avif` y `.webp` a 660x880, y en `CARAS` (en `script.js`) dónde está la cara, para que no se deshaga.
 - ES y EN tienen que decir lo mismo: si cambias una, cambia la otra.
-- Antes de publicar: `tasks/verify/run.sh agua`
+- Antes de publicar: `node tasks/verify/agua-check.mjs` y `node tasks/verify/tapon-check.mjs`

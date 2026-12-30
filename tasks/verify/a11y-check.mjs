@@ -75,6 +75,8 @@ for (const ruta of rutas) {
     const parada = (bi, fg) => {
       if (!/gradient\(/.test(bi || '')) return null;
       const lt = lum([fg.r, fg.g, fg.b]);
+      // el brillo (elipse con tamano propio) y el borde encendido de las pompas (a partir del 90 %) no tienen letras encima
+      bi = bi.replace(/radial-gradient\(\d{1,2}(?:\.\d+)?% \d{1,2}(?:\.\d+)?% at(?:[^()]|\([^()]*\))*\)/g, '').replace(/rgba?\([^)]*\) 9\d(?:\.\d+)?%/g, '');
       return (bi.match(/rgba?\([^)]*\)/g) || []).map(parse).filter((c) => c && c.a > 0.5)
         .sort((a, b) => Math.abs(lum([a.r, a.g, a.b]) - lt) - Math.abs(lum([b.r, b.g, b.b]) - lt))[0] || null;
     };
