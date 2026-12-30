@@ -502,7 +502,11 @@
   }
   function cuadro(ms) {
     if (!vivo) return; raf = requestAnimationFrame(cuadro);
-    var d = ultimo ? ms - ultimo : 16; if (nivel >= 1 && d < 29) return;       // por TIEMPO, no uno si y otro no
+    // Por TIEMPO, no uno si y otro no. Y solo si ya hubo un cuadro antes: arranca() pone ultimo en 0, y sin esa
+    // condicion d valia siempre 16, se descartaba este cuadro y todos los siguientes, y el agua quedaba clavada para
+    // siempre al abrir la pluma o al volver a la pestana en cualquier equipo que hubiera bajado de nivel.
+    if (nivel >= 1 && ultimo && ms - ultimo < 29) return;
+    var d = ultimo ? ms - ultimo : 16;
     ultimo = ms; if (!desde) desde = ms;
     // Los primeros segundos no cuentan: ahi se decodifican fotos. Bajar de nivel pide lentitud sostenida, y siempre se
     // puede volver a subir. Antes un tiron al cargar dejaba el agua a media resolucion el resto de la visita.
@@ -536,7 +540,7 @@
     // para las pruebas: avanzar la fisica a mano, sin reloj
     prueba: {
       para: function () { vivo = false; cancelAnimationFrame(raf); }, paso: paso, estado: function () { return { superficie: !!sup, fotos: fotos.length, nivel: nivel, hondura: hondura, vaiven: bal, finura: finura(), letra: !!letra, fase: fase, nv: nv, gotas: goteo.length }; },
-      toca: function (x, y, dx, dy) { toca(x, y, dx, dy, .1); },
+      toca: function (x, y, dx, dy) { toca(x, y, dx, dy, .1); }, nivel: function (n) { nivel = n; },
       // cuanto esta corrida la foto, en fraccion del lienzo: media en el borde, en el centro y en la cara
       movido: function (el) {
         var f = fotos.filter(function (q) { return q.el === el; })[0], gl = fot.c.gl, w = f.s.a.w, h = f.s.a.h, d = new Float32Array(w * h * 4), s = { borde: [0, 0], centro: [0, 0], cara: [0, 0] };

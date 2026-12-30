@@ -145,7 +145,7 @@ case "${1:-all}" in
     # selftest, render, probe, selfcheck) siguen en el repo pero miden elementos que
     # ya no existen: solo se pueden correr sobre un commit previo.
     fallos=0
-    for g in agua-check a11y-check tokens-check portal-check lcp-check; do
+    for g in tapon-check agua-check a11y-check tokens-check portal-check lcp-check; do
       [[ -f "$g.mjs" ]] || continue
       if node "$g.mjs" > "/tmp/verify-$g.log" 2>&1; then
         printf '  OK    %s\n' "$g"
