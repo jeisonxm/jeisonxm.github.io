@@ -122,8 +122,8 @@
     // estira hacia el tapon y se enrosca. script.js mueve la pagina con la MISMA formula
     '  if(uSorb>0.){ vec2 D=px-uDren; R=length(D); float q=sqrt(R*R+uSorb),a=.50*log((R*R+uSorb)/(R*R+400.)),c=cos(a),n=sin(a);',
     '    s=uDren+mat2(c,n,-n,c)*D/max(R,1.)*q; ori=uOrilla-R+(rn(px/1500.+uT*.004)-.47)*uOrilla*.26*smoothstep(0.,.1,uSorb/(uOrilla*uOrilla+uSorb)); if(ori<-2.){ o=vec4(seco(px)+gr,1.); return; } }',
-    // la pluma: el agua sube con olas. La misma linea recorta la pagina en script.js
-    '  if(uSube>-9e3){ ori=px.y-(uSube+9.*sin(px.x*.011+uT*2.6)+5.*sin(px.x*.023-uT*3.7)); if(ori<-2.){ o=vec4(seco(px)+gr,1.); return; } }',
+    // la pluma: el agua sube con olas
+    '  if(uSube>-9e3){ ori=px.y-(uSube+5.*sin(px.x*.011+uT*2.6)+3.*sin(px.x*.023-uT*3.7)); if(ori<-2.){ o=vec4(seco(px)+gr,1.); return; } }',
     '  for(int i=0;i<7;i++){ vec4 u=uBurb[i]; vec2 d=(px-u.xy)/u.z; float r=length(d); if(r<1.&&uSorb<=0.){ s-=d*u.z*(.70*r*r*r+.16); den=1.;',
     '    bor=max(bor,smoothstep(.76,.965,r)*(1.-smoothstep(1.-2./(u.z*uDpr),1.,r)));',
     '    esp=max(esp,max(1.-smoothstep(.04,.20,length((d-vec2(-.40,-.46))*vec2(1.,1.5))),.5*(1.-smoothstep(.02,.10,length(d-vec2(.40,.50)))))); } }',
@@ -147,7 +147,7 @@
     '  if(uNivel<1.){ vec2 D=px-uDren; float ho=uGir*(1.-smoothstep(0.,1.,R/(26.+44.*uGir)));',
     '    k+=vec3(.55,.80,.90)*uGir*smoothstep(.35,1.,sin(atan(D.y,D.x)*3.+log(R+9.)*7.5+uT*10.))*exp(-R/170.)*.50; k=mix(k,vec3(.008,.045,.15),ho*.94);',
     // cerca de la orilla hay poca agua: se ve lo de abajo. Y la orilla lleva espuma
-    '    vec3 q=seco(px); k=mix(mix(q,k,.5),k,smoothstep(0.,80.,ori)); if(uSube>-9e3) k=mix(k,vec3(.86,.97,1.),smoothstep(.50,.68,rn(px/210.+vec2(0.,uT*.11)))*exp(-ori/95.)*.75); k=mix(k,vec3(.93,.985,1.),clamp((1.-smoothstep(0.,15.,abs(ori-6.)))*(.35+.95*rn(px/280.+uT*.03)),0.,1.)*.8); k=mix(q,k,smoothstep(-1.5,1.5,ori)); }',
+    '    vec3 q=ori<80.?seco(px):k; k=mix(mix(q,k,.5),k,smoothstep(0.,80.,ori)); if(uSube>-9e3) k=mix(k,vec3(.86,.97,1.),smoothstep(.50,.68,rn(px/210.+vec2(0.,uT*.11)))*exp(-ori/95.)*.75); k=mix(k,vec3(.93,.985,1.),clamp((1.-smoothstep(0.,15.,abs(ori-6.)))*(.35+.95*rn(px/280.+uT*.03)),0.,1.)*.8); k=mix(q,k,smoothstep(-1.5,1.5,ori)); }',
     '  o=vec4(k+gr,1.); }'
   ].join('\n');
 
@@ -186,13 +186,13 @@
     '  o=vec4(clamp(s,-1.5,1.5),1); }'
   ].join('\n');
   var FOTO = CAB + LUZ + '\n' + ZONA + '\n' + [
-    'uniform sampler2D uS,uA; uniform vec4 uCorA,uLienzo; uniform float uAltoPx,uRecorte,uSorb; uniform vec2 uDren;',
+    'uniform sampler2D uS,uA; uniform vec4 uCorA,uLienzo; uniform float uAltoPx,uRecorte,uSorb,uSube; uniform vec2 uDren;',
     'float fbm(vec2 p){ return texture(uRui,p*.125).r; }',
     'vec4 toma(vec2 b){',
     '  float m; if(uRecorte>.5) m=step(0.,b.x)*step(b.x,1.)*step(0.,b.y)*step(b.y,1.);',
     '  else { vec2 q=abs(b-.5)*2.,q2=q*q; float f=fbm(b*vec2(uAsp,1.)*4.2+vec2(uT*.045,-uT*.03))-.47; float r=pow(q2.x*q2.x*q.x+q2.y*q2.y*q.y+1e-6,.2); m=1.-smoothstep(.72,1.02,r+f*.42); }',
     '  return m<=.002?vec4(0.):texture(uA,uCorA.xy+clamp(b,0.,1.)*uCorA.zw)*m; }',
-    'void main(){ vec2 vv=v; if(uSorb>0.){ vec2 D=uLienzo.xy+vec2(v.x,1.-v.y)*uLienzo.zw-uDren; float R=length(D),q=sqrt(R*R+uSorb),a=.50*log((R*R+uSorb)/(R*R+400.)),c=cos(a),n=sin(a);',
+    'void main(){ vec2 vv=v; if(uSube>-9e3){ vec2 w=uLienzo.xy+vec2(v.x,1.-v.y)*uLienzo.zw; if(w.y<uSube+5.*sin(w.x*.011+uT*2.6)+3.*sin(w.x*.023-uT*3.7)){ o=vec4(0); return; } } if(uSorb>0.){ vec2 D=uLienzo.xy+vec2(v.x,1.-v.y)*uLienzo.zw-uDren; float R=length(D),q=sqrt(R*R+uSorb),a=.50*log((R*R+uSorb)/(R*R+400.)),c=cos(a),n=sin(a);',
     '    vec2 S=(uDren+mat2(c,n,-n,c)*D/max(R,1.)*q-uLienzo.xy)/uLienzo.zw; vv=vec2(S.x,1.-S.y); if(vv.x<0.||vv.x>1.||vv.y<0.||vv.y>1.){ o=vec4(0); return; } }',
     '  vec2 b=caja(vv); if(uLinea>=0.&&(b.x<-.2||b.x>1.2||b.y>1.2||b.y<-.02)){ o=vec4(0); return; }',
     '  vec3 s=texture(uS,vv).xyz; float z=zona(vv), dis=clamp(uDis*(.55+.45*z)+s.z*.75,0.,1.);',
@@ -272,7 +272,7 @@
   }
   // 0: todos los cuadros. 1: 30 por segundo. 2 y 3: ademas menos resolucion, nunca por debajo de 1.5 en pantallas densas
   var nivel = 0;
-  function finura() { var d = Math.min(devicePixelRatio || 1, 2.5); return Math.max(Math.min(d, 1.5), d * [1, 1, .8, .65][nivel]); }
+  function finura() { var d = Math.min(devicePixelRatio || 1, 2.5); if (fase === 'vaciando' || fase === 'llenando') return Math.min(d, nivel > 1 ? .8 : 1.15); return Math.max(Math.min(d, 1.5), d * [1, 1, .8, .65][nivel]); }
 
   // ------------------------------------------------------------------ superficie
   var elFondo = document.getElementById('agua'), elBorde = document.querySelector('[data-borde]'), sup = null, gotas = [], acum = 0;
@@ -373,7 +373,7 @@
     });
   }, { rootMargin: '60px' });
 
-  function comunes(p, f, t) { p.f('uT', t); p.f('uMar', f.mar[0], f.mar[1], f.mar[2], f.mar[3]); p.f('uFoco', f.foco[0], f.foco[1], f.foco[2]); p.f('uLinea', f.linea); p.f('uAsp', f.asp); p.f('uDis', f.dis); }
+  function comunes(p, f, t) { p.f('uT', t + 20); p.f('uMar', f.mar[0], f.mar[1], f.mar[2], f.mar[3]); p.f('uFoco', f.foco[0], f.foco[1], f.foco[2]); p.f('uLinea', f.linea); p.f('uAsp', f.asp); p.f('uDis', f.dis); }
   function midefoto(f) {
     var c = f.lienzo.getBoundingClientRect(), i = f.el.getBoundingClientRect(); f.r = c; if (!c.width || !c.height) return false;
     if (f.linea >= 0) i = f.img.getBoundingClientRect();
@@ -398,7 +398,7 @@
     if (lz.width < w || lz.height < h) { lz.width = Math.max(lz.width, w); lz.height = Math.max(lz.height, h); }
     if (f.lienzo.width !== w || f.lienzo.height !== h) { f.lienzo.width = w; f.lienzo.height = h; }
     var p = F.foto, a = f.linea >= 0 ? [0, 0, 1, 1] : corte(f.tex, f.cajaAsp); p.usa(); comunes(p, f, t); p.t('uS', f.s.a.t, 0); p.t('uA', f.tex.t, 1); F.c.luces(p, 2);
-    p.f('uCorA', a[0], a[1], a[2], a[3]); p.f('uAltoPx', f.r.height * f.mar[3]); p.f('uRecorte', f.linea >= 0 ? 1 : 0); p.f('uSorb', sorb); p.f('uDren', dren[0], dren[1]); p.f('uLienzo', f.r.left, f.r.top, f.r.width, f.r.height);
+    p.f('uCorA', a[0], a[1], a[2], a[3]); p.f('uAltoPx', f.r.height * f.mar[3]); p.f('uRecorte', f.linea >= 0 ? 1 : 0); p.f('uSorb', sorb); p.f('uSube', altura); p.f('uDren', dren[0], dren[1]); p.f('uLienzo', f.r.left, f.r.top, f.r.width, f.r.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); F.c.dibuja(null, w, h);
     f.ctx.clearRect(0, 0, w, h); f.ctx.drawImage(lz, 0, lz.height - h, w, h, 0, 0, w, h);
     if (!f.el.classList.contains('viva')) f.el.classList.add('viva');       // recien ahora se oculta el <img>
@@ -494,6 +494,7 @@
       if (!ciego) pintaSuperficie(t);
     }
     if (fot && !(serio && nv <= 0)) fotos.forEach(function (f) {
+      if (f.fija && fase === 'llenando') return;
       if (!f.visto || (f.fija && !f.sig && (!f.tex || (f.metaDis && f.dis > .985))) || !midefoto(f)) return;
       f.emp = Math.max(-.16, Math.min(.16, ds / (cont ? innerWidth : f.r.height) * (f.fija ? .30 : .55)));
       avanzaFoto(f, t, dt); if (!ciego && f.tex) pintaFoto(f, t);

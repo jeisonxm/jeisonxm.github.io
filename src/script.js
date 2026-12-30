@@ -586,20 +586,24 @@
     } };
   }
 
-  // Llenado: arriba de la linea del agua queda una copia de la pagina seria; debajo aparece la piscina ya montada.
-  function marea() {
-    var c = capa('seco'), marco = document.createElement('div'); marco.className = 'scroll-container';
-    c.appendChild(ap.cloneNode(true)); if (actual) marco.appendChild(actual.cloneNode(true)); c.appendChild(marco); c.appendChild(document.getElementById('header').cloneNode(true)); c.appendChild(document.querySelector('.panel-dots').cloneNode(true));
-    document.body.appendChild(c);
-    var bajo = [document.getElementById('header'), container, ap, document.querySelector('.panel-dots')], cajas = null;
-    return { quita: function () { c.remove(); bajo.forEach(function (e) { e.style.clipPath = ''; }); }, mueve: function (nivel, t) {
-      var W = innerWidth, H = innerHeight, P = [], i, x;
-      for (i = 0; i <= 26; i++) { x = W * i / 26; P.push([x, nivel + 9 * Math.sin(x * .011 + t * 2.6) + 5 * Math.sin(x * .023 - t * 3.7)]); }
-      function poli(dx, dy, borde) { return 'polygon(' + P.map(function (q) { return (q[0] - dx).toFixed(1) + 'px ' + (q[1] - dy).toFixed(1) + 'px'; }).join(',') + ',' + (W - dx) + 'px ' + (borde - dy) + 'px,' + -dx + 'px ' + (borde - dy) + 'px)'; }
-      c.style.clipPath = poli(0, 0, -40);
-      if (!cajas) cajas = bajo.map(function (e) { var r = e.getBoundingClientRect(); return [r.left, r.top]; });
-      bajo.forEach(function (e, k) { e.style.clipPath = poli(cajas[k][0], cajas[k][1], H + 60); });
-      tapon.style.setProperty('--nivel', Math.max(0, nivel) + 'px');
+  // Llenado: dos copias quietas de la pagina, la seria arriba de la linea del agua y la de piscina debajo. Cada una va en
+  // una ventana que se desliza mientras su contenido se desliza al reves: solo transforms, asi que no se repinta NADA.
+  // (Antes se recortaba la pagina viva con clip-path en cada cuadro: el navegador la redibujaba entera y se trababa.)
+  function calco(clase) {
+    var c = capa('ventana ' + clase), d = document.createElement('div'), marco = document.createElement('div'); marco.className = 'scroll-container';
+    if (clase === 'seco') d.appendChild(ap.cloneNode(true));
+    if (actual) { var k = actual.cloneNode(true), f = k.querySelector('.figura'); if (f) f.remove(); marco.appendChild(k); }   // la figura viva la recorta agua.js
+    d.appendChild(marco); d.appendChild(document.getElementById('header').cloneNode(true)); d.appendChild(document.querySelector('.panel-dots').cloneNode(true)); c.appendChild(d); document.body.appendChild(c);
+    return { c: c, d: d };
+  }
+  function marea(seria, piscina) {
+    var espuma = capa('espuma'), chorro = tapon.querySelector('.chorro'), boca = tapon.getBoundingClientRect().top + 52; document.body.appendChild(espuma);
+    return { quita: function () { seria.c.remove(); piscina.c.remove(); espuma.remove(); chorro.style.transform = ''; }, mueve: function (nivel, t) {
+      var H = innerHeight, m = Math.round(nivel), n = Math.max(0, Math.min(H, m));
+      seria.c.style.transform = 'translate3d(0,' + (n - H) + 'px,0)'; seria.d.style.transform = 'translate3d(0,' + (H - n) + 'px,0)';
+      piscina.c.style.transform = 'translate3d(0,' + n + 'px,0)'; piscina.d.style.transform = 'translate3d(0,' + -n + 'px,0)';
+      espuma.style.transform = 'translate3d(' + (-160 + 80 * Math.sin(t * .9)).toFixed(1) + 'px,' + (m - 12) + 'px,0)';
+      chorro.style.transform = 'scaleY(' + Math.max(0, (nivel - boca + 6) / H).toFixed(4) + ')';
     } };
   }
 
@@ -622,12 +626,16 @@
       } else {
         var cierra = function () { rotula('tapon'); tapon.classList.remove('abierta'); ocupado = false; habla(); };
         if (ya) { cambia(false); if (A) A.llena(x, y, {}); cierra(); return; }
-        tapon.style.setProperty('--nivel', innerHeight + 'px'); tapon.classList.add('abierta');
+        tapon.classList.add('abierta'); ++pedido; clearTimeout(reloj);
+        // el montaje se reparte en dos ratos, mientras cae el chorro, para que no se note un tiron
         setTimeout(function () {
-          var m = marea(); m.mueve(innerHeight + 30, 0);
-          A.llena(r.left + 18, y, { paso: m.mueve, fin: function () { m.quita(); cierra(); } });
-          cambia(false);
-        }, 420);
+          var seria = calco('seco'); seria.c.style.transform = 'none';
+          setTimeout(function () {
+            raiz.classList.add('subiendo'); raiz.classList.remove('seco'); recuerda(''); mueveP();
+            var m = marea(seria, calco('piscina')); m.mueve(innerHeight + 30, 0);
+            A.llena(r.left + 18, y, { paso: m.mueve, fin: function () { raiz.classList.remove('subiendo'); m.quita(); cierra(); if (actual) fondo(actual); } });
+          }, 120);
+        }, 300);
       }
     });
   }
