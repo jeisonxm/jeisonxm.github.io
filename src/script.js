@@ -546,12 +546,13 @@
 
   // ---- El tapon y la pluma ----
   var tapon = document.getElementById('tapon'), raiz = document.documentElement, ocupado = false, presenta = 0;
-  // el mensaje se lee en la portada; en los demas paneles queda solo el tapon para no estorbar
-  function habla() { if (tapon) tapon.classList.toggle('habla', !presenta && (!actual || actual.id === 'inicio') || !!presenta); }
-  function rotula(m) { tapon.classList.toggle('pluma', m === 'pluma'); tapon.querySelector('span').textContent = tapon.dataset[m]; }
+  // en la portada el tapon va grande; en los demas paneles, chico para no estorbar
+  function habla() { if (tapon) tapon.classList.toggle('grande', !actual || actual.id === 'inicio'); }
+  // el mensaje dura un segundo y se va: al entrar, y cada vez que el tapon pasa a pluma o al reves
+  function muestraMensaje() { clearTimeout(presenta); tapon.classList.add('habla'); presenta = setTimeout(function () { tapon.classList.remove('habla'); }, 1000); }
+  function rotula(m) { tapon.classList.toggle('pluma', m === 'pluma'); tapon.querySelector('span').textContent = tapon.dataset[m]; tapon.setAttribute('aria-label', tapon.dataset[m]); }
   function recuerda(m) { try { if (m) sessionStorage.setItem('jeison-modo', m); else sessionStorage.removeItem('jeison-modo'); } catch (e) { /* modo privado */ } }
   function cambia(serio) { raiz.classList.toggle('seco', serio); recuerda(serio ? 'serio' : ''); mueveP(); if (actual) fondo(actual); }
-  function muestraMensaje() { clearTimeout(presenta); presenta = setTimeout(function () { presenta = 0; habla(); }, 7000); habla(); }
   function capa(clase) { var c = document.createElement('div'); c.className = 'capa ' + clase; c.setAttribute('aria-hidden', 'true'); c.inert = true; return c; }
 
   // Vaciado: la pagina se corta en baldosas y cada una viaja por la corriente del desague. La matriz es la derivada
@@ -609,6 +610,7 @@
 
   if (tapon) {
     if (raiz.classList.contains('seco')) rotula('pluma');
+    setTimeout(function () { if (!ocupado && (!actual || actual.id === 'inicio')) muestraMensaje(); }, 900);
     tapon.addEventListener('click', function () {
       if (ocupado) return; ocupado = true;
       var A = window.Agua, r = tapon.getBoundingClientRect(), x = r.left + r.width * .46, y = r.top + r.height * .56, ya = !A || reduceMotion.matches || !A.prueba.estado().superficie;
@@ -624,7 +626,7 @@
           A.vacia(x, y, { paso: function (s) { m.mueve(x, y, s); }, medio: function () { raiz.classList.remove('sorbiendo'); raiz.classList.add('llega'); cambia(true); }, fin: function () { m.quita(); sale(); } });
         }, 240);
       } else {
-        var cierra = function () { rotula('tapon'); tapon.classList.remove('abierta'); ocupado = false; habla(); };
+        var cierra = function () { rotula('tapon'); tapon.classList.remove('abierta'); ocupado = false; habla(); muestraMensaje(); };
         if (ya) { cambia(false); if (A) A.llena(x, y, {}); cierra(); return; }
         tapon.classList.add('abierta'); ++pedido; clearTimeout(reloj);
         // el montaje se reparte en dos ratos, mientras cae el chorro, para que no se note un tiron
