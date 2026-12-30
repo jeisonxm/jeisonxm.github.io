@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Suite de aceptacion multi-motor. Una sola orden.
 #
-#   ./run.sh              selftest + render + probe   (lo que decide si T1 esta verde)
+#   ./run.sh              agua + a11y + tokens + portal + lcp   (el diseno vigente)
+#   ./run.sh agua [grupo] [--motor=webkit|firefox]   solo el diseno de agua
 #   ./run.sh selftest     control POSITIVO: la metrica del transform no es ciega
 #   ./run.sh render       los 3 motores arrancan Y PINTAN, con control negativo
 #   ./run.sh probe        reconocimiento del sitio -> probe-results.json
@@ -137,17 +138,14 @@ case "${1:-all}" in
     node render-check.mjs; echo
     node probe.mjs --json
     ;;
+  agua) node agua-check.mjs "${@:2}" ;;
   all|*)
-    # todo.md:8 dice "ninguna casilla se marca sin haber corrido run.sh". Durante
-    # todo el rediseno esto corria TRES scripts de catorce, o sea que la regla de
-    # oro sellaba un tercio de la suite. Los cuatro defectos que encontro el
-    # dueno los cazan compuertas que este comando no ejecutaba. Ahora corre todo
-    # y devuelve codigo != 0 si alguna falla.
+    # Compuertas del diseno de agua. Las del diseno anterior (paneles horizontales:
+    # depth, panels, gestures, swipe, transicion, focus, layout, mobile-contrast,
+    # selftest, render, probe, selfcheck) siguen en el repo pero miden elementos que
+    # ya no existen: solo se pueden correr sobre un commit previo.
     fallos=0
-    for g in selftest-transform render-check depth-check panels-check \
-             gestures-check portal-check tokens-check a11y-check lcp-check \
-             layout-check mobile-contrast swipe-check transicion-check \
-             focus-check selfcheck; do
+    for g in agua-check a11y-check tokens-check portal-check lcp-check; do
       [[ -f "$g.mjs" ]] || continue
       if node "$g.mjs" > "/tmp/verify-$g.log" 2>&1; then
         printf '  OK    %s\n' "$g"
@@ -157,11 +155,6 @@ case "${1:-all}" in
         tail -6 "/tmp/verify-$g.log" | sed 's/^/          /'
       fi
     done
-    if node probe.mjs --json > /tmp/verify-probe.log 2>&1; then
-      printf '  OK    probe (3 motores)\n'
-    else
-      fallos=$((fallos + 1)); printf '  FALLA probe   (salida en /tmp/verify-probe.log)\n'
-    fi
     echo
     if ((fallos)); then
       echo "$fallos compuerta(s) en rojo."

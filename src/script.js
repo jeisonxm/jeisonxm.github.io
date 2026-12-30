@@ -1,5 +1,6 @@
-// ===== Jeison Wu — Horizontal Scroll Portfolio =====
-// Capa de navegación del scroller horizontal.
+// ===== Jeison Wu: portada horizontal =====
+// Navegación del scroller horizontal (heredada del diseño anterior, ya depurada en
+// Mac y teléfono), fotos del fondo, carreras y copiar correo. El agua vive en agua.js.
 //
 // Reglas de la casa:
 //  - El índice de panel es la fuente de verdad; la posición se deriva de
@@ -21,23 +22,6 @@
   if (!panels.length) return;
 
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.header-nav a'));
-  var scrollHint = document.getElementById('scrollHint');
-  // Las capas de profundidad NO se difieren por JS. El defecto 6 era justo eso:
-  // con data-src, sin JavaScript solo cargaba 1 foto de 5. Ahora llevan src
-  // normal con loading="lazy" nativo, que funciona sin JS y respeta el scroll
-  // horizontal. Lo unico diferido por JS es la Version B, y es opt-in.
-
-  // CERO scroll-driven animations, y CERO @supports sobre ellas.
-  //
-  // Esa fue la causa raíz del parallax congelado: `@supports (animation-timeline)`
-  // daba true en Chrome, lo que DESACTIVABA el fallback JS, mientras que el
-  // camino CSS tampoco animaba porque `overflow:hidden` en .panel-bg lo convierte
-  // en scroll container y `scroll(inline nearest)` se ataba a él, que nunca
-  // scrollea. No había parallax por ninguna de las dos vías. Un solo camino de
-  // código = imposible que un motor tome una rama no probada.
-  var finePointerMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
-  var finePointer = finePointerMQ.matches;
-
   // Se declara ANTES de cualquier uso. Estaba debajo de doJsParallax, y con
   // `var` eso lo dejaba en undefined al evaluarlo: solo salvaba el
   // cortocircuito de `!cssParallax`, que es false en los navegadores con
@@ -45,19 +29,6 @@
   // TypeError mataba el IIFE entero — rueda, teclado, puntos, 4 de 5 fotos y
   // el guard del formulario.
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  // Antes: en puntero grueso el motor se apagaba ENTERO (plan §2.5), por jank y
-  // batería. El coste era que en el teléfono NO HABÍA NADA que ver: medido, --p
-  // no se escribía ni una vez en todo un arrastre táctil. El dueño lo pidió, y
-  // la decisión original apagaba de más: lo caro no es el motor —una lectura de
-  // scrollLeft y dos custom properties por panel— sino CUÁNTAS capas mueve el
-  // CSS. Así que el motor se enciende en todas partes y es el CSS el que en
-  // táctil deja quietas las capas caras (ver el bloque de puntero grueso en
-  // style.css): se mueven fondo, figura y velo, que son transform y opacity
-  // puros en el compositor, y NO se mueve el texto, que además se leería peor.
-  // reduced-motion sigue sin apagarlo: ahí se apaga el movimiento en CSS, pero
-  // el motor hace falta para calcular --a.
-  var depthOn = true;
 
   function behavior() {
     return reduceMotion.matches ? 'auto' : 'smooth';
@@ -81,13 +52,8 @@
   // entero, que es lo que esa preferencia pide.
   var DUR_MS = 700;
   var snapOriginal = null;
-  // Estado del deslizamiento. NO tiene rAF propio: lo hace avanzar `girar`, el
-  // mismo bucle que ya escribe la profundidad. Con dos rAF separados cada frame
-  // escribia scrollLeft en uno y lo LEIA en el otro, que es una lectura forzada
-  // de layout entre dos escrituras; medido, el muestreador se caia de 48 a 17
-  // Hz. Un solo bucle: se avanza la curva, se sabe la x sin releerla, y se
-  // escribe la profundidad con ella.
-  var slActivo = false, slDesde = 0, slDist = 0, slT0 = 0;
+  // Estado del deslizamiento: lo hace avanzar `girar`.
+  var slActivo = false, depthRAF = 0, slDesde = 0, slDist = 0, slT0 = 0;
 
   // easeInOutSine, no cubic. La cubica tiene una velocidad de pico DOBLE de la
   // media, o sea que concentra el movimiento justo en el centro del recorrido,
@@ -128,7 +94,7 @@
       container.style.scrollSnapType = 'none';
     }
     slActivo = true; slDesde = desde; slDist = dist; slT0 = 0;
-    despertarProfundidad();
+    despertar();
   }
 
   function goToIndex(i, forced) {
@@ -153,10 +119,6 @@
   function measure() {
     offsets = panels.map(function (p) { return p.offsetLeft; });
     viewportW = container.clientWidth;
-    // --vw en el elemento raíz: los factores de las capas son proporcionales al
-    // ancho del panel, y leerlo del CSS con 100vw daría el viewport de layout,
-    // que incluye la barra de scroll y queda obsoleto con el pinch-zoom de macOS.
-    document.documentElement.style.setProperty('--vw', viewportW + 'px');
     nestedScrollers = Array.prototype.slice
       .call(container.querySelectorAll('*'))
       .filter(function (el) {
@@ -438,7 +400,7 @@
       case ' ':
         if (document.activeElement === container) {
           e.preventDefault();
-          goToIndex(currentIndex + (e.shiftKey ? -1 : 1));
+          irA(target + (e.shiftKey ? -1 : 1));
         }
         break;
     }
@@ -454,7 +416,7 @@
       }
       if (idx === -1) return;
       e.preventDefault();
-      goToIndex(idx);
+      irA(idx);
       panels[idx].focus({ preventScroll: true });   // requiere tabindex="-1"
     });
   });
@@ -472,113 +434,28 @@
         // observer solo pinta los puntos y la nav.
         currentIndex = idx;
         syncDots(idx);
-        var id = entry.target.id;
-        navLinks.forEach(function (link) {
-          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
-        });
+        entra(entry.target);
       });
     }, { root: container, threshold: [0, 0.6, 1] });
 
     panels.forEach(function (p) { navObserver.observe(p); });
   }
 
-  // ---------- Un solo listener de scroll, coalescido con rAF ----------
-  var ticking = false;
-  var lastX = -1;
-
-  function frame() {
-    ticking = false;
-    var x = container.scrollLeft;   // única lectura de layout del frame
-    if (x === lastX) return;
-    lastX = x;
-
-    // A partir de aquí, solo escrituras.
-    if (scrollHint) {
-      scrollHint.style.opacity = x > viewportW * 0.3 ? '0' : '';
-    }
-
-    escribirProfundidad(x);
-  }
-
-  // ---------- Motor de profundidad (plan §2.2) ----------
-  // Un solo rAF. Lee container.scrollLeft UNA vez por frame y escribe solo --p
-  // y --a por panel. Cero getComputedStyle, cero offsetLeft y cero
-  // getBoundingClientRect dentro del bucle: todo eso vive en measure().
-  //
-  // will-change NUNCA se toca aquí. Crear y destruir capas a mitad de scroll ES
-  // el tirón que se quiere evitar; lo gobierna un IntersectionObserver aparte.
-  function escribirProfundidad(x) {
-    if (!depthOn || !viewportW) return;
-    for (var i = 0; i < panels.length; i++) {
-      var p = (x - offsets[i]) / viewportW;
-      if (p < -1.15) p = -1.15; else if (p > 1.15) p = 1.15;
-      var t = Math.abs(p); if (t > 1) t = 1;
-      // smoothstep: las traslaciones son lineales en p (paralaje físicamente
-      // consistente); solo escala y opacidad llevan easing.
-      var a = t * t * (3 - 2 * t);
-      var st = panels[i].style;
-      st.setProperty('--p', p.toFixed(4));
-      st.setProperty('--a', a.toFixed(4));
-    }
-  }
-
-  // El rAF corre mientras el scroll se mueve y un rato después, no siempre:
-  // dejarlo girando en reposo es batería a cambio de nada.
-  var depthRAF = 0, quietos = 0, ultimoX = -1;
+  // ---------- Deslizamiento propio ----------
   function girar(ts) {
-    var x;
-    if (slActivo) {
-      // El deslizamiento vive AQUI, no en un rAF aparte: se escribe scrollLeft
-      // y se sigue con la misma x, sin volver a leerla del layout.
-      if (!slT0) slT0 = ts;
-      var t = (ts - slT0) / DUR_MS;
-      if (t > 1) t = 1;
-      x = slDesde + slDist * suavizar(t);
-      container.scrollLeft = x;
-      if (t >= 1) { slActivo = false; devolverSnap(); }
-    } else {
-      x = container.scrollLeft;
-    }
-    escribirProfundidad(x);
-    quietos = (x === ultimoX) ? quietos + 1 : 0;
-    ultimoX = x;
-    if (quietos > 12) { depthRAF = 0; return; }   // ~200 ms parado
+    if (!slActivo) { depthRAF = 0; return; }
+    if (!slT0) slT0 = ts;
+    var t = Math.min(1, (ts - slT0) / DUR_MS);
+    container.scrollLeft = slDesde + slDist * suavizar(t);
+    if (t >= 1) { slActivo = false; devolverSnap(); depthRAF = 0; return; }
     depthRAF = requestAnimationFrame(girar);
   }
-  function despertarProfundidad() {
-    quietos = 0;
-    // `|| slActivo`: aunque la profundidad estuviese apagada, el deslizamiento
-    // tiene que seguir corriendo, porque ahora es este bucle quien lo mueve.
-    if (!depthRAF && (depthOn || slActivo)) depthRAF = requestAnimationFrame(girar);
-  }
+  function despertar() { if (!depthRAF) depthRAF = requestAnimationFrame(girar); }
 
   container.addEventListener('scroll', function () {
-    despertarProfundidad();
     clearTimeout(quietoTimer);
     quietoTimer = setTimeout(alDetenerse, 140);
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(frame);
   }, { passive: true });
-
-  // El boton A/B se retira: el dueno comparo las dos versiones y eligio la A.
-  // Con el se va tambien la carga diferida de la Version B, que era su unico uso.
-
-  // Se escucha `change` en AMBOS media queries para aplicarlo en vivo sin
-  // recargar: alguien que active reduced-motion o conecte un raton no deberia
-  // tener que refrescar.
-  function alCambiarEntorno() {
-    // El motor ya no se apaga por tipo de puntero: quien decide qué se mueve en
-    // táctil es el CSS. Conectar un ratón o activar reduced-motion solo obliga a
-    // volver a medir, porque cambian los media queries y con ellos la geometría.
-    finePointer = finePointerMQ.matches;
-    measure();
-    despertarProfundidad();
-  }
-  if (finePointerMQ.addEventListener) {
-    finePointerMQ.addEventListener('change', alCambiarEntorno);
-    reduceMotion.addEventListener('change', alCambiarEntorno);
-  }
 
   // ---------- Resize ----------
   // El colapso de la barra de URL en móvil dispara resize con el ancho sin
@@ -596,53 +473,6 @@
     });
   }, { passive: true });
 
-  // ---------- Carga de las fotos de los paneles 2-5 ----------
-  // loading="lazy" nativo carga SIN JavaScript, que es lo que arregla el
-  // defecto 6 (con data-src solo cargaba 1 foto de 5 sin JS). Pero su umbral
-  // (~1250 px en conexion rapida) esta afinado para scroll vertical y se aplica
-  // por eje: con paneles de 100vw, en un portatil de 1440 el panel 3 esta a
-  // 2880 px, fuera del umbral. La foto se materializa DESPUES de que el panel ya
-  // se detuvo.
-  //
-  // La mejora progresiva no vuelve a atar la carga al JS: solo la ADELANTA.
-  // Cuando un panel entra en un margen del 150%, sus imagenes pasan a eager. Si
-  // el JS no corre, el navegador las carga igual, solo que mas tarde.
-  function adelantar(panel) {
-    var imgs = panel.querySelectorAll('.d-far img, .d-fig img');
-    for (var i = 0; i < imgs.length; i++) {
-      if (imgs[i].loading === 'lazy') imgs[i].loading = 'eager';
-    }
-  }
-
-  if ('IntersectionObserver' in window) {
-    // Adelanto de carga: margen del 150%, o sea el panel actual y vecino y medio.
-    var cargaIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        cargaIO.unobserve(e.target);
-        adelantar(e.target);
-      });
-    }, { root: container, rootMargin: '0px 150% 0px 150%', threshold: 0 });
-    panels.forEach(function (p) { cargaIO.observe(p); });
-
-    // will-change promueve a capa de compositor. Cinco fotos de 1536x864 como
-    // texturas RGBA son ~27 MB de memoria GPU permanente; en un Adreno/Mali de
-    // gama media Chrome empieza a desalojar capas, y el desalojo a mitad de
-    // scroll es justo el tirón que se quiere evitar. Con margen del 60% solo
-    // se promueven el panel actual y su vecino: ~11 MB.
-    if (depthOn) {
-      // Promoción sobre el PANEL, no sobre cada imagen: una clase, y el CSS
-      // decide qué capas promueve. Medido con margen del 60%: promueve 3 de 5
-      // (con 100% promovía los 5, o sea nada).
-      var layerIO = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          e.target.classList.toggle('depth-live', e.isIntersecting);
-        });
-      }, { root: container, rootMargin: '0px 60% 0px 60%', threshold: 0 });
-      panels.forEach(function (p) { layerIO.observe(p); });
-    }
-  }
-
   // ---------- Puntos de progreso ----------
   var dots = Array.prototype.slice.call(document.querySelectorAll('.panel-dot'));
   dots.forEach(function (dot, i) {
@@ -657,31 +487,70 @@
   }
   syncDots(0);
 
-  // ---------- Formulario de contacto ----------
-  // Mientras el endpoint de Formspree siga siendo el marcador, enviar POST
-  // llevaría a una página de error. Se intercepta y se abre un correo ya
-  // redactado con lo que la persona escribió: nunca se pierde el mensaje.
-  var cform = document.querySelector('.contact-form');
-  if (cform) {
-    cform.addEventListener('submit', function (e) {
-      var status = cform.querySelector('.form-status');
-      if (cform.action.indexOf('TU-ENDPOINT') === -1) return;   // endpoint real: dejar pasar
-      e.preventDefault();
-      var get = function (n) {
-        var el = cform.querySelector('[name="' + n + '"]');
-        return el ? el.value : '';
-      };
-      var body = get('message') + '\n\n— ' + get('name') + ' (' + get('email') + ')';
-      if (status) status.textContent = cform.getAttribute('data-fallback-msg') || '';
-      window.location.href = 'mailto:jeisonwumitre@gmail.com'
-        + '?subject=' + encodeURIComponent('Contacto desde jeisonxm.github.io')
-        + '&body=' + encodeURIComponent(body);
-    });
+  // ---- Fotos del fondo: aparecen, se deshacen en el agua y dejan paso a la siguiente ----
+  // nombre: [x, y, radio] de la cara, que es lo ultimo en deshacerse
+  var CARAS = { auditoria: [.64, .44, .20], kanazawa: [.45, .56, .16], tokio: [.48, .45, .17], kamakura: [.42, .42, .30], fuji: [.295, .57, .18], matsumoto: [.70, .62, .17], nakasendo: [.53, .63, .16], tateyama: [.62, .66, .26], shirakawa: [.42, .58, .18], nara: [.47, .62, .17], kioto: [.50, .57, .17], osaka: [.54, .62, .16], noche: [.45, .50, .22], summer: [.30, .24, .22], city: [.50, .27, .18], canajagua: [.51, .24, .17] };
+  var CADA = 7000, ap = document.getElementById('aparicion'), apImg = ap.querySelector('img'), listas = {}, cola = [], lado = 'der', reloj = 0, pedido = 0, puesta = '';
+  function quieta() { return window.Agua ? window.Agua.quieta() : reduceMotion.matches; }
+  function trae(id) {
+    return listas[id] || (listas[id] = new Promise(function (si, no) {
+      var i = new Image(), base = '/src/images/agua/' + id + (innerWidth < 760 ? '-m' : '');
+      i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { si(i); }, function () { si(i); }); };
+      i.onerror = function () { if (/avif$/.test(i.src)) i.src = base + '.webp'; else { delete listas[id]; no(); } };
+      i.src = base + '.avif';
+    }));
+  }
+  function muestra(id) {
+    var n = ++pedido, l = lado; clearTimeout(reloj);
+    trae(id).then(function (img) {
+      if (n !== pedido) return; puesta = id;
+      function coloca() { ap.classList.remove('izq', 'der', 'fuera'); ap.classList.add(l, 'puesta'); apImg.src = img.src; }
+      if (!window.Agua || !window.Agua.aparece(ap, img, CARAS[id], coloca)) { ap.classList.add('fuera'); setTimeout(function () { if (n === pedido) coloca(); }, quieta() ? 0 : 900); }
+      if (cola.length > 1 && !quieta()) { trae(cola[1 % cola.length]).catch(function () {}); reloj = setTimeout(sigue, CADA); }
+    }, function () { if (n === pedido && cola.length > 1 && !quieta()) reloj = setTimeout(sigue, CADA); });   // una foto que falla no para la ronda
+  }
+  function sigue() { if (document.hidden) { reloj = setTimeout(sigue, CADA); return; } cola.push(cola.shift()); muestra(cola[0]); }
+  function fondo(s) {
+    var f = s.dataset.fotos, d = s.querySelector('.dorsal[aria-pressed=true]');
+    if (d) f = d.dataset.foto;                                   // en Hobbies manda el dorsal elegido: foto, datos y credito van juntos
+    if (!f) { ++pedido; clearTimeout(reloj); puesta = ''; if (window.Agua) window.Agua.aparece(ap, null); ap.classList.add('fuera'); return; }
+    cola = f.split(','); lado = s.dataset.lado || 'der'; if (cola.length > 1 && cola[0] === puesta) cola.push(cola.shift());
+    muestra(cola[0]);
   }
 
-  // ---------- Año del footer ----------
-  var yearEl = document.getElementById('anio');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  // ---- Carreras: el dorsal cambia los datos y la foto del fondo ----
+  var dorsales = Array.prototype.slice.call(document.querySelectorAll('.dorsal'));
+  dorsales.forEach(function (b) {
+    b.addEventListener('click', function () {
+      dorsales.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      Array.prototype.forEach.call(document.querySelectorAll('#hobbies [data-ver]'), function (e) { e.textContent = b.dataset[e.dataset.ver]; });
+      cola = [b.dataset.foto]; muestra(b.dataset.foto);
+    });
+  });
+
+  // ---- Al entrar a un panel: la pompa del menu, la hondura del agua y la foto del fondo ----
+  var actual = null, pompa = document.querySelector('.nav-pompa');
+  function mueveP() {
+    var a = document.querySelector('.header-nav a[aria-current]'); if (!pompa) return;
+    pompa.style.opacity = a ? 1 : 0; if (!a) return;
+    pompa.style.width = a.offsetWidth + 'px'; pompa.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+  }
+  function entra(p) {
+    if (p === actual) return; actual = p;
+    navLinks.forEach(function (l) { if (l.getAttribute('href') === '#' + p.id) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+    mueveP(); if (window.Agua) window.Agua.hondura(+p.dataset.hondura || 0); fondo(p);
+  }
+  window.addEventListener('resize', mueveP, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mueveP);
+
+  // ---- Copiar el correo ----
+  var copia = document.querySelector('[data-copia]'), aviso = document.getElementById('aviso');
+  if (copia) (function () {
+    var antes = copia.textContent, vuelve = 0;
+    function listo() { copia.textContent = aviso.textContent = copia.dataset.ok; clearTimeout(vuelve); vuelve = setTimeout(function () { copia.textContent = antes; aviso.textContent = ''; }, 2200); }
+    function correo() { location.href = 'mailto:' + copia.dataset.copia; }
+    copia.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(copia.dataset.copia).then(listo, correo); else correo(); });
+  })();
 
   // ---------- Arranque ----------
   measure();

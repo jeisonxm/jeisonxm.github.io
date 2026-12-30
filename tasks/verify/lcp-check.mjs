@@ -20,7 +20,7 @@ const proc = spawn('python3', ['-u', '-m', 'http.server', '--bind', '127.0.0.1',
 const port = await new Promise((r) => proc.stdout.on('data', (b) => {
   const m = String(b).match(/port (\d+)/); if (m) r(Number(m[1])); }));
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ["--disable-3d-apis"] }); // sin agua: mide la carga, no una GPU que aqui no existe
 const medidas = [];
 for (const [etiqueta, ruta] of [['portada ES', '/'], ['portada EN', '/en/'], ['blog', '/blog/']]) {
   const muestras = [];

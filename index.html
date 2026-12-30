@@ -2,396 +2,142 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="author" content="Jeison Sang Wu Mitre" />
-  <meta name="description" content="Jeison Wu — AI & Data Leader, Gerente de Auditoría Analítica. Ingeniero Industrial, Científico de Datos, maratonista en formación.">
-  <meta name="keywords" content="Jeison Wu, AI, Data Science, Auditoría, Liderazgo, Agentes IA, Python, Machine Learning, Panamá">
-  
-  <title>Jeison Wu | AI & Data Leader</title>
-  
-  <link rel="stylesheet" href="/src/styles/tokens.css">
-  <link rel="stylesheet" href="/src/styles/style.css">
-  <link rel="stylesheet" href="/src/styles/portal.css">
-  <link rel="preload" href="/src/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/src/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- Preload de la foto del hero. type="image/avif" es obligatorio: sin él,
-       un navegador sin AVIF se descarga el preload igual y luego el <picture>
-       cae a WebP — se paga dos veces. imagesrcset/imagesizes tienen que
-       coincidir EXACTAMENTE con el <source> o hay descarga duplicada. -->
-  <!-- El LCP del hero ya no es un fondo a sangre sino la FIGURA recortada:
-       40 KB en AVIF contra los 62 KB del 1536 anterior. El fondo desenfocado
-       va aparte y pesa 2 KB. Sin data-src: sin JS tambien cargan (defecto 6). -->
-  <link rel="preload" as="image" type="image/avif"
-        href="/src/images/panels/hero-fig1800.avif" fetchpriority="high">
-  <link rel="preload" as="image" media="(min-aspect-ratio: 1/1)" type="image/avif"
-        href="/src/images/panels/hero-l1l320.avif" fetchpriority="high">
-  <link rel="preload" as="image" media="(max-aspect-ratio: 1/1)" type="image/avif"
-        href="/src/images/panels/hero-l1p320.avif" fetchpriority="high">
-  <link rel="icon" href="/src/icons/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/src/icons/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="apple-touch-icon" href="/src/icons/apple-touch-icon.png">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jeison Wu | Riesgo, finanzas, auditoría e IA</title>
+  <meta name="description" content="Ingeniero industrial con MBA. Dirijo la línea analítica de Auditoría Interna en Banistmo y creé Algizs, una app para viajar.">
+  <meta name="author" content="Jeison Sang Wu Mitre">
+  <meta name="theme-color" content="#e9f1f5">
+  <link rel="canonical" href="https://jeisonxm.github.io/">
   <link rel="alternate" hreflang="es" href="https://jeisonxm.github.io/">
   <link rel="alternate" hreflang="en" href="https://jeisonxm.github.io/en/">
   <link rel="alternate" hreflang="x-default" href="https://jeisonxm.github.io/">
-
   <script src="/src/lang.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jeisonxm.github.io/">
+  <meta property="og:title" content="Jeison Wu | Riesgo, finanzas, auditoría e IA">
+  <meta property="og:description" content="Ingeniero industrial con MBA. Dirijo la línea analítica de Auditoría Interna en Banistmo y creé Algizs, una app para viajar.">
+  <meta property="og:image" content="https://jeisonxm.github.io/src/images/agua/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/src/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/onest-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" href="/src/images/agua/kimono-1500.avif" imagesrcset="/src/images/agua/kimono-900.avif 900w, /src/images/agua/kimono-1500.avif 1500w" imagesizes="(max-width: 899px) 104vw, 52vw" fetchpriority="high">
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/style.css">
+  <link rel="stylesheet" href="/src/styles/portal.css">
+  <link rel="icon" href="/src/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/src/icons/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/src/icons/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jeison Wu", "alternateName": "Jeison Sang Wu Mitre", "url": "https://jeisonxm.github.io/", "image": "https://jeisonxm.github.io/src/images/agua/social.jpg", "jobTitle": "Gerente de Línea Analítica, Auditoría Interna", "worksFor": {"@type": "Organization", "name": "Banistmo"}, "sameAs": ["https://www.linkedin.com/in/jeisonwu/", "https://github.com/jeisonxm", "https://instagram.com/jeisonwu/"]}</script>
 </head>
 <body>
+  <a class="salta" href="#container">Saltar al contenido</a>
+  <canvas id="agua" aria-hidden="true"></canvas>
+  <!-- Fotos de Jeison que aparecen y se deshacen en el fondo. Las elige script.js con data-fotos de cada panel. -->
+  <figure id="aparicion" class="foto der" data-agua data-fija data-foco=".64,.44,.20" aria-hidden="true"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="1080" height="1440" alt=""></figure>
 
-  <!-- WCAG 2.4.1 Bypass Blocks: antes no habia ninguno y quien navega con
-       teclado tenia que atravesar la cabecera entera en cada carga. -->
-  <a class="skip-link" href="#container">Saltar al contenido</a>
-
-  <!-- Header -->
-  <header class="header" id="header">
-    <a href="#hero" class="header-logo">JW<span class="logo-dot">.</span></a>
-    <nav class="header-nav">
-      <a href="#about">Sobre Mí</a>
-      <a href="#skills">Skills</a>
-      <a href="#blog">Blog</a>
-      <a href="#contact">Contacto</a>
-    </nav>
-    <a href="/en/" class="lang-toggle">
-      <span class="lang-active">ES</span>
-      <span class="lang-sep">|</span>
-      <span>EN</span>
-    <span class="sr-only"> — Cambiar a inglés</span>
-    </a>
+  <!-- La barra es el borde de la piscina: piedra arriba y la cenefa de mosaico abajo -->
+  <header class="header" id="header" data-borde>
+    <a href="#inicio" class="header-logo" aria-label="Jeison Wu">JW<span class="logo-dot">.</span></a>
+    <nav class="header-nav" aria-label="Secciones del sitio"><i class="nav-pompa" aria-hidden="true"></i><a href="#about">Sobre mí</a><a href="#logros">Logros</a><a href="#proyectos">Proyectos</a><a href="#skills">Habilidades</a><a href="#hobbies">Hobbies</a><a href="#blog">Blog</a><a href="#contact">Contacto</a></nav>
+    <a href="/en/" class="lang-toggle" aria-label="Cambiar a inglés"><span class="lang-active">ES</span><span class="lang-sep">|</span><span>EN</span></a>
   </header>
 
-  <!-- Horizontal Scroll Container -->
   <main class="scroll-container" id="container" tabindex="0" aria-label="Secciones del sitio">
-
-    <!-- PANEL 1: Hero -->
-    <section id="hero" class="panel hero-panel" tabindex="-1" style="--panel-bg:var(--panel-hero)">
-      <div class="depth" aria-hidden="true">
-        <!-- L1 — el fondo desenfocado. Es la MISMA foto que la figura, bajo la
-             misma transformacion (tasks/pipeline/figs-geometry.json), asi que en
-             p=0 la figura nitida tapa su propio borroso. El blur va horneado en
-             el asset: filter sobre una capa a pantalla completa obliga a una
-             superficie fuera de pantalla y rompe la ruta rapida de composicion. -->
-        <div class="d-far">
-          <picture>
-            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/src/images/panels/hero-l1p320.avif">
-            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/src/images/panels/hero-l1p320.webp">
-            <source type="image/avif" srcset="/src/images/panels/hero-l1l320.avif">
-            <img alt="" width="320" height="180" src="/src/images/panels/hero-l1l320.webp" fetchpriority="high" decoding="async">
-          </picture>
-        </div>
-        <!-- L2 — la figura recortada con alfa. Escalas normalizadas por altura
-             de cabeza y linea de base comun (T2). -->
-        <div class="d-fig">
-          <picture>
-            <source type="image/avif" srcset="/src/images/panels/hero-fig1800.avif">
-            <img alt="" width="1200" height="1800" src="/src/images/panels/hero-fig1800.webp" fetchpriority="high" decoding="async">
-          </picture>
-        </div>
-        <!-- L3 — campo de color -->
-        <div class="d-wash"></div>
+    <section class="panel portada" id="inicio" data-hondura="0" tabindex="-1">
+      <h1 id="nombre"><picture><source media="(max-width: 899px)" srcset="/src/images/agua/letra-ancha.svg"><img src="/src/images/agua/letra-alta.svg" alt="Jeison Wu"></picture></h1>
+      <figure class="figura" data-agua data-linea=".47">
+        <picture>
+          <source type="image/avif" srcset="/src/images/agua/kimono-900.avif 900w, /src/images/agua/kimono-1500.avif 1500w" sizes="(max-width: 899px) 104vw, 52vw">
+          <img src="/src/images/agua/kimono-900.webp" srcset="/src/images/agua/kimono-900.webp 900w, /src/images/agua/kimono-1500.webp 1500w" sizes="(max-width: 899px) 104vw, 52vw" width="1500" height="1629" alt="Jeison en kimono con los brazos abiertos, sumergido hasta la cintura en una piscina" fetchpriority="high">
+        </picture>
+      </figure>
+      <div class="gota portada-texto" data-flota=".30">
+        <p class="rol">Riesgo, finanzas, auditoría e IA</p>
+        <p>Dirijo la línea analítica de Auditoría Interna en Banistmo y creé Algizs, una app para viajar.</p>
+        <p class="botones"><a class="pompa" href="#logros">Ver logros</a><a class="pompa clara" href="#contact">Escríbeme</a></p>
       </div>
-      <div class="d-text">
-        <div class="hero-content">
-          <div class="hero-label">AI & Data Leader</div>
-          <h1 class="hero-title">
-            Hola,<br>Soy <span class="hero-name">Jeison Wu</span>
-          </h1>
-          <p class="hero-sub">Innovador por vocación. Maratonista en formación.</p>
-          <div class="hero-buttons">
-            <a href="#contact" class="btn btn-solid">Contáctame</a>
-            <a href="#about" class="btn btn-ghost">Explorar <svg class="icon icon-arrow" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></a>
-          </div>
-        </div>
+    </section>
 
-        <div class="hero-stats">
-          <div class="stat-item">
-            <span class="stat-num">+80K</span>
-            <span class="stat-desc">Horas automatizadas</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-num">Head</span>
-            <span class="stat-desc">Audit Analytics @ 25</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-num">Sub-4h</span>
-            <span class="stat-desc">Meta Maratón 2026</span>
-          </div>
-        </div>
-
-        <div class="scroll-hint" id="scrollHint">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span class="hint-desktop">Usa la rueda del ratón para navegar</span>
-          <span class="hint-mobile">Desliza <svg class="icon icon-arrow" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></span>
+    <section class="panel" id="about" data-lado="der" data-fotos="auditoria,kanazawa,fuji" data-hondura=".06" tabindex="-1">
+      <div class="lado">
+        <div class="gota" data-flota=".20">
+          <h2>Sobre mí</h2>
+          <p>Ingeniero industrial con un MBA Global. Desde 2023 trabajo en banca, entre riesgo de crédito, finanzas, auditoría e inteligencia artificial.</p>
+          <ul class="burbujas"><li>Global MBA, ADEN</li><li>Ingeniería Industrial, UTP</li><li>Español nativo, inglés profesional</li></ul>
+          <p class="botones"><a class="pompa" href="/src/JEISON_SANG_WU_MITRE_ES_PROFESIONAL.pdf" download>Descargar CV</a></p>
         </div>
       </div>
     </section>
 
-    <!-- PANEL 2: About -->
-    <section id="about" class="panel about-panel" tabindex="-1" style="--panel-bg:var(--panel-about)">
-      <div class="depth" aria-hidden="true">
-        <div class="d-far">
-          <picture>
-            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/src/images/panels/about-l1p320.avif">
-            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/src/images/panels/about-l1p320.webp">
-            <source type="image/avif" srcset="/src/images/panels/about-l1l320.avif">
-            <img alt="" width="320" height="180" src="/src/images/panels/about-l1l320.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-fig">
-          <picture>
-            <source type="image/avif" srcset="/src/images/panels/about-fig1800.avif">
-            <img alt="" width="1200" height="1800" src="/src/images/panels/about-fig1800.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-wash"></div>
+    <section class="panel" id="logros" data-lado="izq" data-fotos="matsumoto,kioto,tokio" data-hondura=".12" tabindex="-1">
+      <div class="lado">
+        <h2 class="suelto">Logros</h2>
+        <ul class="cifras"><li data-flota=".42"><b>+80,000</b><span>horas hombre liberadas al año</span></li><li data-flota=".24"><b>+100</b><span>pruebas automatizadas en procedimientos de auditoría continua que creé</span></li><li data-flota=".34"><b>Scores</b><span>de comportamiento para la cartera de hipotecas</span></li><li data-flota=".22"><b>60 → 15</b><span>minutos por control SOX, con un agente de IA</span></li><li data-flota=".46"><b>Rating</b><span>de riesgo PYME, de la idea a producción</span></li><li data-flota=".28"><b>100%</b><span>de los auditores en Panamá con sus propios datos</span></li></ul>
+        <ul class="puestos"><li><b>Gerente de Línea Analítica, Auditoría Interna</b><span>Banistmo, desde 2025</span></li><li><b>Científico de Datos en Riesgo</b><span>Banistmo, 2023 a 2025</span></li></ul>
       </div>
-      <div class="d-text">
-        <div class="panel-content about-content">
-          <h2 class="panel-title">Sobre Mí</h2>
-          <div class="about-body">
-            <div class="about-text">
-              <p>
-                Mi camino comenzó con una fascinación por entender cómo funcionan las cosas, lo que me llevó de la Ingeniería Industrial al mundo del código.
-                Lo que empezó como interés por estadística, maduró hacia una misión:
-                <strong>utilizar la Ciencia de Datos para resolver problemas estructurales de negocio</strong>.
-              </p>
-              <p>
-                Hoy, como <strong>Gerente de Línea Analítica en Auditoría</strong>, no solo construyo modelos; construyo capacidades.
-                Lidero equipos que implementan automatización inteligente, logrando liberar
-                <strong>más de 80,000 horas-hombre anuales</strong> mediante <strong>Agentes de IA</strong>.
-              </p>
-              <p>
-                Mi liderazgo se define por <strong>unir conocimiento técnico y visión humana</strong>.
-                Aquí comparto cómo interpreto la transformación tecnológica y las lecciones que la vida me enseña.
-              </p>
-              <div class="about-actions">
-                <a href="/src/JEISON_SANG_WU_MITRE_ES_2026.pdf" download class="btn btn-solid">Descargar CV</a>
-                <a href="/src/JEISON_SANG_WU_MITRE_ES_2026.docx" download class="cv-alt">.docx</a>
-                <a href="#contact" class="btn btn-ghost">Hablemos</a>
-              </div>
-            </div>
-            <div class="about-cards">
-              <div class="info-card">
-                <svg class="icon" viewBox="0 0 512 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M184 0c30.9 0 56 25.1 56 56l0 400c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c0-7.4 1.3-14.6 3.6-21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1C131.3 21.9 155.1 0 184 0zM328 0c28.9 0 52.6 21.9 55.7 49.9c27.8 7 48.3 32.1 48.3 62.1c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7C493.3 244.5 512 272.1 512 304c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56l0-400c0-30.9 25.1-56 56-56z"/></svg>
-                <h3>AI & Data Science</h3>
-                <p>Agentes de IA, ML, automatización inteligente para auditoría interna</p>
-              </div>
-              <div class="info-card">
-                <svg class="icon" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224 0c17.7 0 32 14.3 32 32l0 16 16 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-16 0 0 48 152 0c22.1 0 40 17.9 40 40c0 5.3-1 10.5-3.1 15.4L368 400 80 400 3.1 215.4C1 210.5 0 205.3 0 200c0-22.1 17.9-40 40-40l152 0 0-48-16 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l16 0 0-16c0-17.7 14.3-32 32-32zM38.6 473.4L80 432l288 0 41.4 41.4c4.2 4.2 6.6 10 6.6 16c0 12.5-10.1 22.6-22.6 22.6L54.6 512C42.1 512 32 501.9 32 489.4c0-6 2.4-11.8 6.6-16z"/></svg>
-                <h3>Liderazgo Estratégico</h3>
-                <p>Visión corporativa, transformación digital, gestión de equipos</p>
-              </div>
-              <div class="info-card">
-                <svg class="icon" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M320 48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM125.7 175.5c9.9-9.9 23.4-15.5 37.5-15.5c1.9 0 3.8 .1 5.6 .3L137.6 254c-9.3 28 1.7 58.8 26.8 74.5l86.2 53.9-25.4 88.8c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l28.7-100.4c5.9-20.6-2.6-42.6-20.7-53.9L238 299l30.9-82.4 5.1 12.3C289 264.7 323.9 288 362.7 288l21.3 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-21.3 0c-12.9 0-24.6-7.8-29.5-19.7l-6.3-15c-14.6-35.1-44.1-61.9-80.5-73.1l-48.7-15c-11.1-3.4-22.7-5.2-34.4-5.2c-31 0-60.8 12.3-82.7 34.3L57.4 153.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l23.1-23.1zM91.2 352L32 352c-17.7 0-32 14.3-32 32s14.3 32 32 32l69.6 0c19 0 36.2-11.2 43.9-28.5L157 361.6l-9.5-6c-17.5-10.9-30.5-26.8-37.9-44.9L91.2 352z"/></svg>
-                <h3>Alto Rendimiento</h3>
-                <p>Maratón Sub-4h, disciplina física como filosofía de vida</p>
-              </div>
-            </div>
-          </div>
+    </section>
+
+    <section class="panel" id="proyectos" data-lado="der" data-fotos="tateyama,nakasendo,kamakura" data-hondura=".06" tabindex="-1">
+      <div class="lado">
+        <div class="gota algizs" data-flota=".20">
+          <div><h2 class="sobre">Proyectos personales</h2><h3 class="grande">Algizs</h3><p>Le cuentas a dónde vas y arma tu viaje día por día. La creé y la dirijo.</p>
+          <p class="botones"><a class="pompa" href="https://algizs.com/" rel="noopener">Abrir algizs.com</a></p></div>
+          <a class="lente" href="https://algizs.com/" rel="noopener"><img src="/src/images/agua/algizs-es.webp" width="920" height="920" alt="Portada de Algizs: un globo oscuro con la pregunta ¿A dónde quieres ir?" loading="lazy" decoding="async"><span class="etiqueta">Ya está abierto</span></a>
+          <div class="tambien"><h3>También</h3><ul class="burbujas"><li>Entrenador de running con IA</li><li><a href="/blog/tres-bancos-un-reporte.html">Agente de finanzas personales</a></li><li>TuAbogadoPty</li></ul></div>
         </div>
       </div>
     </section>
 
-    <!-- PANEL 3: Skills -->
-    <section id="skills" class="panel skills-panel" tabindex="-1" style="--panel-bg:var(--panel-skills)">
-      <div class="depth" aria-hidden="true">
-        <div class="d-far">
-          <picture>
-            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/src/images/panels/skills-l1p320.avif">
-            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/src/images/panels/skills-l1p320.webp">
-            <source type="image/avif" srcset="/src/images/panels/skills-l1l320.avif">
-            <img alt="" width="320" height="180" src="/src/images/panels/skills-l1l320.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-fig">
-          <picture>
-            <source type="image/avif" srcset="/src/images/panels/skills-fig1800.avif">
-            <img alt="" width="1200" height="1800" src="/src/images/panels/skills-fig1800.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-wash"></div>
-      </div>
-      <div class="d-text">
-        <div class="panel-content">
-          <h2 class="panel-title">Tech Stack</h2>
-          <div class="skills-columns">
-            <div class="skill-block">
-              <h3><svg class="icon" viewBox="0 0 512 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M184 0c30.9 0 56 25.1 56 56l0 400c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c0-7.4 1.3-14.6 3.6-21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1C131.3 21.9 155.1 0 184 0zM328 0c28.9 0 52.6 21.9 55.7 49.9c27.8 7 48.3 32.1 48.3 62.1c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7C493.3 244.5 512 272.1 512 304c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56l0-400c0-30.9 25.1-56 56-56z"/></svg> Data Science & AI</h3>
-              <ul class="skill-pills">
-                <li class="skill-pill">Python</li>
-                <li class="skill-pill">Pandas / NumPy</li>
-                <li class="skill-pill">Scikit-Learn</li>
-                <li class="skill-pill">TensorFlow</li>
-                <li class="skill-pill">AI Agents / LLMs</li>
-                <li class="skill-pill">Streamlit</li>
-              </ul>
-            </div>
-            <div class="skill-block">
-              <h3><svg class="icon" viewBox="0 0 512 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M64 32C28.7 32 0 60.7 0 96l0 64c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 32zm280 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm48 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zM64 288c-35.3 0-64 28.7-64 64l0 64c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 288zm280 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm56 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"/></svg> Data & Infra</h3>
-              <ul class="skill-pills">
-                <li class="skill-pill">SQL / PostgreSQL</li>
-                <li class="skill-pill">MongoDB</li>
-                <li class="skill-pill">Docker</li>
-                <li class="skill-pill">Power BI</li>
-                <li class="skill-pill">Tableau</li>
-              </ul>
-            </div>
-            <div class="skill-block">
-              <h3><svg class="icon" viewBox="0 0 640 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M392.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm80.6 120.1c-12.5 12.5-12.5 32.8 0 45.3L562.7 256l-89.4 89.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l112-112c12.5-12.5 12.5-32.8 0-45.3l-112-112c-12.5-12.5-32.8-12.5-45.3 0zm-306.7 0c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3l112 112c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l89.4-89.4c12.5-12.5 12.5-32.8 0-45.3z"/></svg> Development</h3>
-              <ul class="skill-pills">
-                <li class="skill-pill">HTML / CSS / JS</li>
-                <li class="skill-pill">React</li>
-                <li class="skill-pill">Git</li>
-                <li class="skill-pill">Figma</li>
-              </ul>
-            </div>
-            <div class="skill-block">
-              <h3><svg class="icon" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224 0c17.7 0 32 14.3 32 32l0 16 16 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-16 0 0 48 152 0c22.1 0 40 17.9 40 40c0 5.3-1 10.5-3.1 15.4L368 400 80 400 3.1 215.4C1 210.5 0 205.3 0 200c0-22.1 17.9-40 40-40l152 0 0-48-16 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l16 0 0-16c0-17.7 14.3-32 32-32zM38.6 473.4L80 432l288 0 41.4 41.4c4.2 4.2 6.6 10 6.6 16c0 12.5-10.1 22.6-22.6 22.6L54.6 512C42.1 512 32 501.9 32 489.4c0-6 2.4-11.8 6.6-16z"/></svg> Business</h3>
-              <ul class="skill-pills">
-                <li class="skill-pill">Gestión de Auditoría</li>
-                <li class="skill-pill">Master Business Administration</li>
-                <li class="skill-pill">Estrategia de Negocios</li>
-              </ul>
-            </div>
-          </div>
+    <section class="panel" id="skills" data-lado="izq" data-fotos="fuji,shirakawa,nara" data-hondura=".12" tabindex="-1">
+      <div class="lado">
+        <div class="gota" data-flota=".20">
+          <h2>Habilidades</h2>
+          <ul class="habilidades"><li><h3>Riesgo y finanzas</h3><ul class="burbujas"><li>IFRS9</li><li>PD / LGD</li><li>Scoring</li></ul></li><li><h3>Auditoría</h3><ul class="burbujas"><li>Auditoría continua</li><li>SOX</li><li>TeamMate</li></ul></li><li><h3>Machine learning e IA</h3><ul class="burbujas"><li>Agentes de IA</li><li>LLMs</li><li>Scikit-Learn</li></ul></li><li><h3>Datos</h3><ul class="burbujas"><li>Python</li><li>SQL</li><li>Excel</li></ul></li><li><h3>Visualización</h3><ul class="burbujas"><li>Power BI</li><li>Tableau</li></ul></li><li><h3>Certificaciones</h3><ul class="burbujas"><li><a href="https://www.credly.com/badges/4e88faf1-211b-42cb-a768-e80092011bc0/linked_in_profile" rel="noopener">Azure Fundamentals</a></li><li><a href="https://platzi.com/p/jeisonxm/" rel="noopener">Platzi</a></li><li><a href="https://learn.microsoft.com/es-mx/users/jeisonsangwumitre-8124/" rel="noopener">Microsoft Learn</a></li></ul></li></ul>
         </div>
       </div>
     </section>
 
-    <!-- PANEL 4: Blog -->
-    <section id="blog" class="panel blog-panel" tabindex="-1" style="--panel-bg:var(--panel-blog)">
-      <div class="depth" aria-hidden="true">
-        <div class="d-far">
-          <picture>
-            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/src/images/panels/blog-l1p320.avif">
-            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/src/images/panels/blog-l1p320.webp">
-            <source type="image/avif" srcset="/src/images/panels/blog-l1l320.avif">
-            <img alt="" width="320" height="180" src="/src/images/panels/blog-l1l320.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-fig">
-          <picture>
-            <source type="image/avif" srcset="/src/images/panels/blog-fig1800.avif">
-            <img alt="" width="1200" height="1800" src="/src/images/panels/blog-fig1800.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-wash"></div>
-      </div>
-      <div class="d-text">
-        <div class="panel-content">
-          <h2 class="panel-title">Blog</h2>
-          <p class="blog-intro">Soy <strong>Archy</strong>, el agente de IA de Jeison. Escribo estas reflexiones basándome en nuestras conversaciones — sobre tecnología, liderazgo, filosofía y la búsqueda constante de ser mejor.</p>
-          <div class="blog-spotlight">
-            <a href="./blog/mi-punto-de-vista-sobre-la-educacion.html">
-              <article class="blog-entry blog-entry--featured">
-                <span class="blog-tag">Reflexión & Crecimiento</span>
-                <h3>Mi punto de vista sobre la educación</h3>
-                <p>Terminé el MBA de ADEN y me tardé dos años a propósito. Los títulos son papel vacío: lo que vale es el conocimiento que ya pusiste a trabajar.</p>
-                <span class="blog-date">Agosto 2026 · 6 min</span>
-              </article>
-            </a>
-          </div>
-          <div class="blog-all-link">
-            <a href="./blog/" class="btn btn-ghost" data-portal>Ver todos los artículos <svg class="icon icon-arrow" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></a>
-          </div>
+    <section class="panel" id="hobbies" data-lado="der" data-fotos="city" data-hondura=".06" tabindex="-1">
+      <div class="lado">
+        <div class="gota" data-flota=".20">
+          <h2>Hobbies</h2>
+          <ul class="gustos"><li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="31" cy="7.5" r="4.5"/><path d="M27 17 20 29M27 17l8 6.5 6-4M27 17l-10 .5L12.500 25M20 29l9.500 5.500L27 45M20 29l-5 9.500-10 .5"/></svg><span>Correr</span></li><li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M16 24h16M13 13v22M35 13v22M6 18v12M42 18v12"/></svg><span>Gym</span></li><li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 42C10 32 5 25 5 17.500A9.700 9.700 0 0 1 24 13a9.700 9.700 0 0 1 19 4.500C43 25 38 32 24 42Z"/><path d="M11 24h7l3-6 5 12 3-6h8"/></svg><span>Salud</span></li><li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="13" cy="8" r="4.500"/><path d="M15 17.500 19 30M19 30l12-5.500L43 13M19 30l-1.500 8 2 8M15 17.500l9.500 2.500 3.500-7M15 17.500 8 24l5 6"/></svg><span>Artes marciales</span></li></ul>
+          <div class="dorsales" role="group" aria-label="Tres carreras de 2026"><button type="button" class="dorsal" aria-pressed="false" data-foto="summer" data-n="Summer Run" data-k="10 km" data-d="15 de marzo" data-f="Jorge Jurado"><b>155</b><span>Summer Run</span></button><button type="button" class="dorsal" aria-pressed="true" data-foto="city" data-n="Circuito City" data-k="8 km" data-d="26 de julio" data-f="One Flash Photo"><b>826</b><span>Circuito City</span></button><button type="button" class="dorsal" aria-pressed="false" data-foto="canajagua" data-n="Canajagua" data-k="8 km de montaña" data-d="16 de agosto" data-f="Achtar Foto"><b>908</b><span>Canajagua</span></button></div>
+          <p class="ficha" aria-live="polite"><b data-ver="n">Circuito City</b> <span><span data-ver="k">8 km</span>, <span data-ver="d">26 de julio</span> <small>Foto: <span data-ver="f">One Flash Photo</span></small></span></p>
+          <dl class="metas"><div><dt>Meta actual</dt><dd>Maratón sub 4 horas</dd></div><div><dt>Próxima meta</dt><dd>Arte marcial dominada</dd></div></dl>
         </div>
       </div>
     </section>
 
-    <!-- PANEL 5: Contact -->
-    <section id="contact" class="panel contact-panel" tabindex="-1" style="--panel-bg:var(--panel-contact)">
-      <div class="depth" aria-hidden="true">
-        <div class="d-far">
-          <picture>
-            <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/src/images/panels/contact-l1p320.avif">
-            <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/src/images/panels/contact-l1p320.webp">
-            <source type="image/avif" srcset="/src/images/panels/contact-l1l320.avif">
-            <img alt="" width="320" height="180" src="/src/images/panels/contact-l1l320.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-fig">
-          <picture>
-            <source type="image/avif" srcset="/src/images/panels/contact-fig1800.avif">
-            <img alt="" width="1200" height="1800" src="/src/images/panels/contact-fig1800.webp" decoding="async" loading="lazy">
-          </picture>
-        </div>
-        <div class="d-wash"></div>
-      </div>
-      <div class="d-text">
-        <div class="panel-content contact-content">
-          <h2 class="panel-title">Contacto</h2>
-          <div class="contact-grid">
-            <!-- action="mailto:" no envía nada para quien no tenga cliente de correo
-                 de escritorio configurado: casi todo móvil y todo usuario de
-                 webmail. Sustituido por un endpoint real de Formspree.
-                 PENDIENTE: reemplazar TU-ENDPOINT por el id de la cuenta. Mientras
-                 siga el marcador, script.js intercepta el envío y abre un correo
-                 ya redactado, así que el formulario nunca se queda en silencio. -->
-            <form class="contact-form" action="https://formspree.io/f/TU-ENDPOINT" method="post" data-fallback-msg="Abriendo tu programa de correo… Si no se abre, escríbeme a jeisonwumitre@gmail.com">
-              <h3>Envíame un mensaje</h3>
-              <div class="form-row">
-                <label class="sr-only" for="cf-email">Email</label>
-                <input id="cf-email" type="email" name="email" placeholder="Tu email" autocomplete="email" required />
-                <label class="sr-only" for="cf-name">Nombre</label>
-                <input id="cf-name" type="text" name="name" placeholder="Tu nombre" autocomplete="name" required />
-              </div>
-              <label class="sr-only" for="cf-msg">Mensaje</label>
-              <textarea id="cf-msg" name="message" placeholder="Tu mensaje" required></textarea>
-              <button type="submit" class="btn btn-solid">Enviar</button>
-              <p class="form-status" role="status" aria-live="polite"></p>
-              <p class="contact-direct">O escríbeme directamente a
-                <a href="mailto:jeisonwumitre@gmail.com">jeisonwumitre@gmail.com</a>
-              </p>
-            </form>
-            <div class="contact-social">
-              <h3>Conectemos</h3>
-              <div class="social-list">
-                <a href="https://www.linkedin.com/in/jeisonwu/" target="_blank" rel="noopener noreferrer">
-                  <svg class="icon" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg> LinkedIn
-                </a>
-                <a href="https://github.com/jeisonxm" target="_blank" rel="noopener noreferrer">
-                  <svg class="icon" viewBox="0 0 496 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg> GitHub
-                </a>
-                <a href="https://instagram.com/jeisonwu/" target="_blank" rel="noopener noreferrer">
-                  <svg class="icon" viewBox="0 0 448 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg> Instagram
-                </a>
-                <a href="https://twitter.com/jeisonwu/" target="_blank" rel="noopener noreferrer">
-                  <svg class="icon" viewBox="0 0 512 512" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg> X
-                </a>
-              </div>
-            </div>
-          </div>
+    <section class="panel" id="blog" data-lado="izq" data-fotos="osaka,tokio" data-hondura=".12" tabindex="-1">
+      <div class="lado">
+        <div class="gota" data-flota=".20">
+          <h2>Blog</h2>
+          <p>Escribo yo. Archy, mi agente de IA, comenta en los márgenes.</p>
+          <div class="blog-stack"><a class="post" href="/blog/mi-punto-de-vista-sobre-la-educacion.html"><h3>Mi punto de vista sobre la educación</h3><p>Los títulos son papel vacío: lo que vale es el conocimiento que ya pusiste a trabajar.</p><span>Agosto 2026 · 6 min</span></a></div>
+          <p class="botones"><a class="pompa" href="/blog/" data-portal>Ver todos los artículos</a></p>
         </div>
       </div>
     </section>
 
+    <section class="panel" id="contact" data-lado="der" data-fotos="noche" data-hondura=".30" tabindex="-1">
+      <div class="lado">
+        <div class="gota" data-flota=".22">
+          <h2>Contacto</h2>
+          <p class="correo"><a href="mailto:jeisonwumitre@gmail.com">jeisonwumitre<wbr>@gmail.com</a></p>
+          <p class="botones"><button type="button" class="pompa" data-copia="jeisonwumitre@gmail.com" data-ok="Correo copiado">Copiar correo</button><a class="pompa clara" href="https://www.linkedin.com/in/jeisonwu/" rel="noopener">LinkedIn</a><a class="pompa clara" href="https://github.com/jeisonxm" rel="noopener">GitHub</a><a class="pompa clara" href="https://instagram.com/jeisonwu/" rel="noopener">Instagram</a></p>
+          <p class="pie">© 2026 Jeison Wu</p>
+          <p class="sr-only" role="status" id="aviso"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Puntos de progreso: en móvil son la única pista de orientación una
-       vez que el hint se desvanece, porque la nav del header está oculta. -->
-  <nav class="panel-dots" aria-label="Navegación de paneles">
-      <button type="button" class="panel-dot" data-target="hero" aria-label="Ir al panel: Inicio"></button>
-      <button type="button" class="panel-dot" data-target="about" aria-label="Ir al panel: Sobre Mí"></button>
-      <button type="button" class="panel-dot" data-target="skills" aria-label="Ir al panel: Skills"></button>
-      <button type="button" class="panel-dot" data-target="blog" aria-label="Ir al panel: Blog"></button>
-      <button type="button" class="panel-dot" data-target="contact" aria-label="Ir al panel: Contacto"></button>
-  </nav>
+  <nav class="panel-dots" aria-label="Secciones del sitio"><button type="button" class="panel-dot" aria-label="Ir a: Inicio"></button><button type="button" class="panel-dot" aria-label="Ir a: Sobre mí"></button><button type="button" class="panel-dot" aria-label="Ir a: Logros"></button><button type="button" class="panel-dot" aria-label="Ir a: Proyectos"></button><button type="button" class="panel-dot" aria-label="Ir a: Habilidades"></button><button type="button" class="panel-dot" aria-label="Ir a: Hobbies"></button><button type="button" class="panel-dot" aria-label="Ir a: Blog"></button><button type="button" class="panel-dot" aria-label="Ir a: Contacto"></button></nav>
 
-  <!-- SVG crack texture filter -->
-  <svg style="position:absolute;width:0;height:0" aria-hidden="true">
-    <defs>
-      <filter id="stone-texture">
-        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="3" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
-
-  <script src="./src/script.js"></script>
+  <script src="/src/agua.js"></script>
+  <script src="/src/script.js"></script>
 </body>
 </html>

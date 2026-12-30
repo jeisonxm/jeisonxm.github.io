@@ -35,7 +35,7 @@ const proc = spawn('python3', ['-u', '-m', 'http.server', '--bind', '127.0.0.1',
 const port = await new Promise((r) => proc.stdout.on('data', (b) => {
   const m = String(b).match(/port (\d+)/); if (m) r(Number(m[1])); }));
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ["--disable-3d-apis"] }); // sin agua: aqui se juzga el HTML, y en este servidor el agua corre sin GPU
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'es-ES' });
 const page = await ctx.newPage();
 
@@ -69,11 +69,23 @@ for (const ruta of rutas) {
     const esFoto = (bi) => bi && bi !== 'none' &&
       /url\(["']?(?!data:)[^)"']*\.(?:avif|webp|jpe?g|png|gif)/i.test(bi);
 
-    function fondo(el) {
+    // Un degradado tambien es un fondo. Antes se ignoraba y las gotas del diseno de
+    // agua se juzgaban contra el color de la pagina. Se toma su parada MAS parecida
+    // al texto, que es el peor caso.
+    const parada = (bi, fg) => {
+      if (!/gradient\(/.test(bi || '')) return null;
+      const lt = lum([fg.r, fg.g, fg.b]);
+      return (bi.match(/rgba?\([^)]*\)/g) || []).map(parse).filter((c) => c && c.a > 0.5)
+        .sort((a, b) => Math.abs(lum([a.r, a.g, a.b]) - lt) - Math.abs(lum([b.r, b.g, b.b]) - lt))[0] || null;
+    };
+
+    function fondo(el, fg) {
       const capas = []; let sobreImagen = false; let n = el;
       while (n && n.nodeType === 1) {
         const cs = getComputedStyle(n);
         if (esFoto(cs.backgroundImage)) sobreImagen = true;
+        const g = parada(cs.backgroundImage, fg);
+        if (g) { capas.push(g); if (g.a >= 0.999) break; }
         const c = parse(cs.backgroundColor);
         if (c && c.a > 0) { capas.push(c); if (c.a >= 0.999) break; }
         n = n.parentElement;
@@ -98,7 +110,7 @@ for (const ruta of rutas) {
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) continue;
       const fg = parse(cs.color); if (!fg) continue;
-      const f = fondo(el);
+      const f = fondo(el, fg);
       // El texto de los paneles vive en .d-text, cuyo fondo es el scrim sobre
       // las capas de foto. Ese si lo mide tasks/contrast.mjs sobre pixeles.
       if (el.closest('.d-text') || el.closest('.depth')) f.sobreImagen = true;

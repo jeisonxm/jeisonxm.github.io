@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="./blog.css">
   <link rel="stylesheet" href="/src/styles/portal.css">
-  <link rel="preload" href="/src/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/src/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/onest-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/src/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/src/icons/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="/src/icons/apple-touch-icon.png">
@@ -74,7 +74,8 @@
     .blog-index-card[hidden] { display: none; }
   </style>
 </head>
-<body>
+<body data-hondura=".95">
+  <canvas id="agua" aria-hidden="true"></canvas>
 
   <header class="blog-header">
     <a href="/" class="blog-header-logo">JW<span>.</span></a>
@@ -389,5 +390,6 @@
     })();
   </script>
 
+  <script src="/src/agua.js"></script>
 </body>
 </html>

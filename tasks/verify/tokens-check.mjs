@@ -65,7 +65,7 @@ let fallos = 0;
 const resumen = [];
 for (const eng of ENGINES) {
   const { type, opts } = launcher(eng);
-  const browser = await type.launch({ headless: true, ...opts });
+  const browser = await type.launch({ headless: true, ...(type.name() === 'chromium' ? { args: ['--disable-3d-apis'] } : {}), ...opts });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-ES' });
   const page = await ctx.newPage();
   for (const ruta of rutas) {

@@ -47,7 +47,7 @@ const port = await new Promise((r) => proc.stdout.on('data', (b) => {
 let fallos = 0;
 for (const eng of ENGINES) {
   const { type, opts } = launcher(eng);
-  const browser = await type.launch({ headless: true, ...opts });
+  const browser = await type.launch({ headless: true, ...(type.name() === 'chromium' ? { args: ['--disable-3d-apis'] } : {}), ...opts });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'es-ES' });
   await ctx.addInitScript(() => {
     window.__vt = null;

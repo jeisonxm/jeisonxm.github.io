@@ -1,5 +1,4 @@
-/* La paleta ya no vive aqui: src/styles/tokens.css es la unica fuente.
-   Generada por tasks/pipeline/maketokens.mjs a partir de las 5 fotos. */
+/* La paleta y las letras viven en src/styles/tokens.css, la unica fuente. */
 /* Iconos SVG inline (FontAwesome Free) — sustituyen a los emojis que
    marcaban la voz de Archy. */
 .icon {
@@ -20,22 +19,8 @@
    Las páginas del blog cargan blog.css, no style.css, así que necesitan su
    propia copia del @font-face. Rutas absolutas: el blog vive en /blog/ y en
    /en/blog/, y una ruta relativa resolvería distinto en cada uno. */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/src/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
-}
-
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url('/src/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
-}
-
+@font-face { font-family: 'Unbounded'; font-weight: 300 800; font-display: swap; src: url('/src/fonts/unbounded-latin-wght.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 400 700; font-display: swap; src: url('/src/fonts/onest-latin-wght.woff2') format('woff2'); }
 
 *, *::before, *::after {
   margin: 0;
@@ -49,40 +34,44 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background: var(--bg) radial-gradient(120% 70vh at 50% -8%, #0b4a98 0, #083e86 42%, rgb(5 37 96 / 0) 100%) no-repeat;
   color: var(--white);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   line-height: 1.6;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
 }
 
 a { color: var(--gray-light); text-decoration: none; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 8px; }
 a:hover { color: var(--white); }
+
+/* Agua viva, solo en los indices. Los posts no la cargan: ahi se prioriza leer. */
+#agua { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; }
+#agua.viva { opacity: 1; }
 
 /* ===== Header ===== */
 .blog-header {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 64px;
+  right: 0;
+  width: min(calc(100% - 24px), 900px);
+  margin: 12px auto 0;
+  height: 56px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 5%;
-  background: rgb(var(--bg-rgb) / 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgb(var(--gray-rgb) / 0.1);
+  padding: 0 8px 0 20px;
+  border-radius: 99px;
+  background: linear-gradient(rgb(12 84 190 / 0.95), rgb(5 46 124 / 0.97));
+  box-shadow: var(--burbuja);
   z-index: 1000;
 }
 
 .blog-header-logo {
   font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 600;
   color: var(--white);
   letter-spacing: -0.5px;
 }
@@ -142,9 +131,9 @@ a:hover { color: var(--white); }
 
 .blog-title {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 5vw, 4.8rem);
-  font-weight: 700;
-  letter-spacing: -1.5px;
+  font-size: clamp(2.7rem, 4.6vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.15;
   margin-bottom: 16px;
   color: var(--white);
@@ -213,13 +202,11 @@ a:hover { color: var(--white); }
 }
 
 .blog-content blockquote {
-  border-left: 3px solid var(--gray);
-  padding: 16px 24px;
+  border-left: 4px solid var(--accent);
+  padding: 18px 26px;
   margin: 32px 0;
   background: var(--surface);
   border-radius: var(--radius);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
 .blog-content blockquote p {
@@ -230,10 +217,11 @@ a:hover { color: var(--white); }
 
 /* ===== Archy note — la voz del agente, intercalada ===== */
 .archy-note {
-  border: 1px dashed var(--gray-dark);
-  border-radius: var(--radius);
-  background: var(--bg-alt);
-  padding: 18px 22px 20px;
+  border: 0;
+  border-radius: 30px;
+  background: linear-gradient(rgb(16 92 196 / 0.55), rgb(8 60 150 / 0.55));
+  box-shadow: var(--burbuja);
+  padding: 22px 26px 24px;
   margin: 34px 0;
 }
 
@@ -243,14 +231,14 @@ a:hover { color: var(--white); }
   font-size: 1.15rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gray-dark);
+  color: var(--accent);
   margin-bottom: 10px;
 }
 
 .archy-note p {
   font-size: 1.45rem;
   line-height: 1.75;
-  color: var(--gray-dark);
+  color: var(--gray-light);
   margin-bottom: 0;
 }
 
@@ -321,8 +309,6 @@ a:hover { color: var(--white); }
   margin: 56px -24px 0;
   padding: 0 24px 8px;
   background: var(--bg-alt);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
 }
 
 /* Centered rule-with-text divider — straddles the bg-to-bg-alt transition */
@@ -430,8 +416,8 @@ a:hover { color: var(--white); }
 .blog-index-title {
   font-family: var(--font-display);
   font-size: clamp(4rem, 7vw, 6rem);
-  font-weight: 700;
-  letter-spacing: -2px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
   margin-bottom: 24px;
   color: var(--white);
 }
@@ -468,25 +454,20 @@ a:hover { color: var(--white); }
   display: block;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 28px 32px;
-  transition: all 0.3s ease;
+  border-radius: 34px;
+  padding: 30px 34px;
+  background-image: linear-gradient(178deg, rgb(20 104 214 / 0.55), rgb(5 46 124 / 0.5));
+  box-shadow: var(--burbuja);
+  transition: transform 480ms cubic-bezier(0.3, 2, 0.5, 1), background-color 0.2s ease;
   position: relative;
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
 .blog-index-card:hover {
   background-color: var(--surface-hover);
-  border-color: rgb(var(--gray-rgb) / 0.2);
-  box-shadow:
-    inset 0 1px 0 rgb(var(--gray-rgb) / 0.06),
-    inset 0 -1px 3px rgba(0,0,0,0.25),
-    0 2px 8px rgba(0,0,0,0.3);
-  transform: translateY(-2px);
+  transform: scale(1.012, 0.99);
 }
 
 .blog-index-tag {
@@ -495,7 +476,7 @@ a:hover { color: var(--white); }
   border: 1px solid rgb(var(--gray-rgb) / 0.2);
   background: rgb(var(--gray-rgb) / 0.06);
   border-radius: 100px;
-  color: var(--gray);
+  color: var(--gray-light);
   font-size: 1rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -505,8 +486,8 @@ a:hover { color: var(--white); }
 
 .blog-index-card h2 {
   font-family: var(--font-display);
-  font-size: 2.2rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 600;
   letter-spacing: -0.5px;
   margin-bottom: 10px;
   color: var(--white);
@@ -515,7 +496,7 @@ a:hover { color: var(--white); }
 
 .blog-index-card p {
   font-size: 1.4rem;
-  color: var(--gray);
+  color: var(--gray-light);
   line-height: 1.6;
   margin-bottom: 16px;
 }
@@ -524,7 +505,7 @@ a:hover { color: var(--white); }
   display: flex;
   gap: 16px;
   font-size: 1.2rem;
-  color: var(--gray-dark);
+  color: var(--gray-light);
 }
 
 /* --- Quote section --- */
@@ -562,7 +543,7 @@ a:hover { color: var(--white); }
   }
 
   .blog-title {
-    font-size: 2.8rem;
+    font-size: 2.5rem;
   }
 
   .blog-subtitle {
@@ -570,7 +551,7 @@ a:hover { color: var(--white); }
   }
 
   .blog-content p {
-    font-size: 1.5rem;
+    font-size: 1.6rem;
   }
 
   .blog-content h2 {
@@ -641,8 +622,8 @@ a:hover { color: var(--white); }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 72px;
-  height: 28px;
+  min-width: 78px;
+  height: 40px;
   padding: 0 10px;
   background: var(--bg-alt);
   border: 1px solid var(--border);
@@ -688,8 +669,8 @@ a:hover { color: var(--white); }
 
 @media (max-width: 768px) {
   .lang-toggle {
-    width: 60px;
-    height: 24px;
+    min-width: 74px;
+    height: 40px;
     font-size: 1.05rem;
   }
   .blog-header-right { gap: 10px; }

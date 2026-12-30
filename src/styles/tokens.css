@@ -1,62 +1,39 @@
-/* tokens.css — UNA sola fuente de verdad para el color.
+/* tokens.css: UNA sola fuente de color y letra para todo el sitio (portadas y blog).
  *
- * Generado por tasks/pipeline/maketokens.mjs. No editar a mano: se regenera.
+ * Paleta de agua: medida sobre el video de referencia de Jeison (piscina de mosaico al sol)
+ * y sobre el agua que dibuja src/agua.js. Los nombres son los de antes a proposito: los 36
+ * posts y los dos indices del blog los usan y no hay que tocarlos.
  *
- * Derivada de las 5 fotos de §2.6, medidas en OKLCh (tasks/pipeline/palette.mjs),
- * no de las estatuas de IA de donde salio la paleta anterior. Tonos dominantes
- * del conjunto: 245°/235° azul, 55°/65° calido, 115° verde de trail, 185°/195°
- * turquesa. La UI anterior vivia entera en 67-79° con croma 0.009-0.027, y por
- * eso las fotos no combinaban.
- *
- *   neutros  h=245°  el tono dominante. Frio a proposito: deja resaltar la
- *            piel y el asfalto en vez de competir con ellos.
- *   acento   h=195°  el turquesa que YA llevan las camisetas de hero y blog.
- *
- * NADA se deriva de --marble-warm: en obsidiana.css valia #00D4FF, cian
- * electrico, y cualquier efecto derivado daba halo de neon en las 19 paginas EN.
+ * Ya NO se genera con tasks/pipeline/maketokens.mjs. No lo corras: pisaria este archivo.
  */
 :root {
-  --bg: #12171B;
-  --bg-alt: #1C2228;
-  --surface: #252D33;
-  --surface-hover: #323A42;
-  --stone: #252D33;
-  --stone-light: #384048;
-  --stone-texture: #1C2228;
-  --white: #F2F5F7;
-  --gray-light: #DBDFE2;
-  --gray: #BEC3C7;
-  --gray-dark: #999FA4;
-  --accent: #77CFCF;
-  --accent-strong: #12A7A7;
+  --bg: #052560;
+  --bg-alt: #073078;
+  --surface: #0a3a8c;
+  --surface-hover: #0e4aa8;
+  --white: #f4fbff;
+  --gray-light: #dcf0fc;
+  --gray: #b3d9f4;
+  --gray-dark: #9cc8ea;
+  --accent: #a8f6ff;
+  --accent-strong: #14a8f5;
 
-  /* Tripletes para componer con alfa sin duplicar el color.
-   * Los 88 literales rgba() que vivian fuera de :root se reducian a cinco
-   * colores base; ahora salen todos de estos cuatro tokens mas negro puro
-   * (sombras, justificado). Nada de color-mix: rgb(R G B / a) funciona desde
-   * Safari 12.1 y no necesita declaracion de respaldo delante (defecto 3). */
-  --white-rgb: 242 245 247;
-  --gray-rgb: 190 195 199;
-  --bg-rgb: 18 23 27;
-  --surface-rgb: 37 45 51;
+  --white-rgb: 244 251 255;
+  --gray-rgb: 179 217 244;
+  --bg-rgb: 5 37 96;
+  --surface-rgb: 10 58 140;
+  --accent-rgb: 168 246 255;
+  --accent-glow: rgb(var(--accent-rgb) / 0.16);
 
-  /* Bordes: sobre --white, para que sigan al texto y no al fondo. */
-  --border: rgb(var(--white-rgb) / 0.08);
-  --border-hover: rgb(var(--white-rgb) / 0.16);
-  /* Existia en obsidiana.css y en blog.css pero NO en style.css: la portada ES
-   * lo usaba y caia siempre al respaldo. Ahora esta definido una sola vez. */
-  --accent-glow: rgb(var(--accent-rgb) / 0.12);
-  --accent-rgb: 119 207 207;
+  --border: rgb(var(--gray-rgb) / 0.24);
+  --border-hover: rgb(var(--gray-rgb) / 0.48);
 
-  /* Campo de color de cada panel, sacado de su propio fondo desenfocado. */
-  --panel-hero: #757965;
-  --panel-about: #445461;
-  --panel-skills: #606B5A;
-  --panel-blog: #958175;
-  --panel-contact: #B8BCA7;
+  /* burbuja: brillo arriba, luz que se junta abajo, borde encendido */
+  --burbuja: inset 0 2px 1px rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(178 234 255 / 0.34), inset 0 -22px 38px -14px rgb(84 200 255 / 0.42), 0 22px 44px -10px rgb(2 24 84 / 0.5);
+  --tinta: #04245e;
 
-  --radius: 2px;
-  --transition: 300ms ease;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --radius: 22px;
+  --transition: 220ms ease;
+  --font-display: 'Unbounded', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+  --font-body: 'Onest', 'Segoe UI', system-ui, sans-serif;
 }
