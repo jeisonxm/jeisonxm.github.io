@@ -45,8 +45,8 @@
   </header>
 
   <main class="scroll-container" id="container" tabindex="0" aria-label="Site sections">
-    <section class="panel portada" id="inicio" data-hondura="0" tabindex="-1">
-      <h1 id="nombre"><picture><source media="(max-width: 899px)" srcset="/src/images/agua/letra-ancha.svg"><img src="/src/images/agua/letra-alta.svg" alt="Jeison Wu"></picture></h1>
+    <section class="panel portada" id="inicio" data-lado="der" data-serio="auditoria" data-hondura="0" tabindex="-1">
+      <h1 id="nombre"><span class="en-serio" aria-hidden="true">Jeison Wu</span><picture><source media="(max-width: 899px)" srcset="/src/images/agua/letra-ancha.svg"><img src="/src/images/agua/letra-alta.svg" alt="Jeison Wu"></picture></h1>
       <figure class="figura" data-agua data-linea=".47">
         <picture>
           <source type="image/avif" srcset="/src/images/agua/kimono-900.avif 900w, /src/images/agua/kimono-1500.avif 1500w" sizes="(max-width: 899px) 104vw, 52vw">
@@ -136,6 +136,9 @@
   </main>
 
   <nav class="panel-dots" aria-label="Site sections"><button type="button" class="panel-dot" aria-label="Go to: Home"></button><button type="button" class="panel-dot" aria-label="Go to: About me"></button><button type="button" class="panel-dot" aria-label="Go to: Results"></button><button type="button" class="panel-dot" aria-label="Go to: Projects"></button><button type="button" class="panel-dot" aria-label="Go to: Skills"></button><button type="button" class="panel-dot" aria-label="Go to: Hobbies"></button><button type="button" class="panel-dot" aria-label="Go to: Blog"></button><button type="button" class="panel-dot" aria-label="Go to: Contact"></button></nav>
+
+  <!-- El tapon de la piscina. Al quitarlo se vacia y queda la version sobria; luego hace de pluma para volver a llenarla. -->
+  <button type="button" id="tapon" class="tapon habla" data-tapon="Pull my plug to see my serious side" data-pluma="Open the tap to fill the pool again"><svg class="t-tapon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><radialGradient id="tg" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".34" stop-color="#d3dfe7"/><stop offset=".74" stop-color="#889eae"/><stop offset="1" stop-color="#e9f1f5"/></radialGradient><radialGradient id="tn" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#44659a"/><stop offset="1" stop-color="#0a1c3e"/></radialGradient></defs><g fill="none" stroke="url(#tg)" stroke-width="3"><circle cx="46" cy="16" r="4"/><circle cx="52.500" cy="9" r="4"/><circle cx="59" cy="2" r="4"/></g><circle cx="29" cy="36" r="26" fill="url(#tg)"/><circle cx="29" cy="36" r="20" fill="url(#tn)"/><path d="M17 27a16 16 0 0 1 13-6" fill="none" stroke="#9cc2ee" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="29" cy="37" r="8.500" fill="none" stroke="url(#tg)" stroke-width="4.500"/></svg><svg class="t-pluma" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><defs><linearGradient id="pa" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f95a5"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#b9c9d4"/><stop offset="1" stop-color="#6f8696"/></linearGradient><linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea3b2"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#b9c9d4"/><stop offset="1" stop-color="#6f8696"/></linearGradient></defs><rect x="45" y="-2" width="18" height="30" fill="url(#pa)"/><rect x="41" y="-2" width="26" height="8" rx="2" fill="url(#pb)"/><path d="M63 24v4a10 10 0 0 1-10 10H31q-5 0-5 5v7H10v-9q0-17 17-17Z" fill="url(#pb)"/><rect x="7" y="48" width="22" height="7" rx="3" fill="url(#pa)"/><g class="llave"><rect x="29" y="13" width="7" height="13" fill="url(#pa)"/><rect x="17" y="7" width="31" height="9" rx="4.500" fill="#1c63d6"/><rect x="20" y="8.500" width="25" height="2.500" rx="1.200" fill="#9cc6ff"/></g></svg><i class="chorro" aria-hidden="true"></i><span>Pull my plug to see my serious side</span></button>
 
   <script src="/src/agua.js"></script>
   <script src="/src/script.js"></script>

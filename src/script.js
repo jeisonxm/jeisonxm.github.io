@@ -505,13 +505,14 @@
     trae(id).then(function (img) {
       if (n !== pedido) return; puesta = id;
       function coloca() { ap.classList.remove('izq', 'der', 'fuera'); ap.classList.add(l, 'puesta'); apImg.src = img.src; }
-      if (!window.Agua || !window.Agua.aparece(ap, img, CARAS[id], coloca)) { ap.classList.add('fuera'); setTimeout(function () { if (n === pedido) coloca(); }, quieta() ? 0 : 900); }
+      if (!window.Agua || !window.Agua.aparece(ap, img, CARAS[id], coloca)) { ap.classList.add('fuera'); setTimeout(function () { if (n === pedido) coloca(); }, quieta() ? 0 : document.documentElement.classList.contains('seco') ? 260 : 900); }
       if (cola.length > 1 && !quieta()) { trae(cola[1 % cola.length]).catch(function () {}); reloj = setTimeout(sigue, CADA); }
     }, function () { if (n === pedido && cola.length > 1 && !quieta()) reloj = setTimeout(sigue, CADA); });   // una foto que falla no para la ronda
   }
   function sigue() { if (document.hidden) { reloj = setTimeout(sigue, CADA); return; } cola.push(cola.shift()); muestra(cola[0]); }
   function fondo(s) {
-    var f = s.dataset.fotos, d = s.querySelector('.dorsal[aria-pressed=true]');
+    var serio = document.documentElement.classList.contains('seco'), f = s.dataset.fotos, d = s.querySelector('.dorsal[aria-pressed=true]');
+    if (serio) f = (s.dataset.serio || f || '').split(',')[0];   // en serio: una sola foto por panel, sin rondas
     if (d) f = d.dataset.foto;                                   // en Hobbies manda el dorsal elegido: foto, datos y credito van juntos
     if (!f) { ++pedido; clearTimeout(reloj); puesta = ''; if (window.Agua) window.Agua.aparece(ap, null); ap.classList.add('fuera'); return; }
     cola = f.split(','); lado = s.dataset.lado || 'der'; if (cola.length > 1 && cola[0] === puesta) cola.push(cola.shift());
@@ -536,12 +537,100 @@
     pompa.style.width = a.offsetWidth + 'px'; pompa.style.transform = 'translateX(' + a.offsetLeft + 'px)';
   }
   function entra(p) {
-    if (p === actual) return; actual = p;
+    if (p === actual) return; actual = p; habla();
     navLinks.forEach(function (l) { if (l.getAttribute('href') === '#' + p.id) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
     mueveP(); if (window.Agua) window.Agua.hondura(+p.dataset.hondura || 0); fondo(p);
   }
   window.addEventListener('resize', mueveP, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(mueveP);
+
+  // ---- El tapon y la pluma ----
+  var tapon = document.getElementById('tapon'), raiz = document.documentElement, ocupado = false, presenta = 0;
+  // el mensaje se lee en la portada; en los demas paneles queda solo el tapon para no estorbar
+  function habla() { if (tapon) tapon.classList.toggle('habla', !presenta && (!actual || actual.id === 'inicio') || !!presenta); }
+  function rotula(m) { tapon.classList.toggle('pluma', m === 'pluma'); tapon.querySelector('span').textContent = tapon.dataset[m]; }
+  function recuerda(m) { try { if (m) sessionStorage.setItem('jeison-modo', m); else sessionStorage.removeItem('jeison-modo'); } catch (e) { /* modo privado */ } }
+  function cambia(serio) { raiz.classList.toggle('seco', serio); recuerda(serio ? 'serio' : ''); mueveP(); if (actual) fondo(actual); }
+  function muestraMensaje() { clearTimeout(presenta); presenta = setTimeout(function () { presenta = 0; habla(); }, 7000); habla(); }
+  function capa(clase) { var c = document.createElement('div'); c.className = 'capa ' + clase; c.setAttribute('aria-hidden', 'true'); c.inert = true; return c; }
+
+  // Vaciado: la pagina se corta en baldosas y cada una viaja por la corriente del desague. La matriz es la derivada
+  // del flujo (sumidero con giro, el mismo de agua.js): estira hacia el tapon, adelgaza a lo ancho y tuerce.
+  function baldosas(els) {
+    var c = capa('sorbe'), W = innerWidth, H = innerHeight, lado0 = W < 900 ? 56 : 62, piezas = [];
+    els.forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (!r.width || r.right < 0 || r.left > W || r.bottom < 0 || r.top > H) return;
+      var molde = el.cloneNode(true), ancho = el.id === 'header' ? 38 : lado0, nx = Math.max(1, Math.round(r.width / ancho)), ny = Math.max(1, Math.round(r.height / lado0)), w = r.width / nx, h = r.height / ny;
+      Array.prototype.forEach.call(molde.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
+      for (var y = 0; y < ny; y++) for (var x = 0; x < nx; x++) {
+        // un margen alrededor de cada baldosa: ahi caben las sombras, y tapa las juntas
+        var m = 4, a = x ? m : 26, b = y ? m : 26, a2 = x < nx - 1 ? m : 26, b2 = y < ny - 1 ? m : 26, d = document.createElement('div'), k = molde.cloneNode(true);
+        d.style.cssText = 'left:' + (r.left + x * w - a) + 'px;top:' + (r.top + y * h - b) + 'px;width:' + (w + a + a2) + 'px;height:' + (h + b + b2) + 'px;transform-origin:' + (a + w / 2) + 'px ' + (b + h / 2) + 'px';
+        k.style.cssText = 'position:absolute!important;inset:auto!important;left:' + (a - x * w) + 'px!important;top:' + (b - y * h) + 'px!important;width:' + r.width + 'px!important;height:' + r.height + 'px!important;max-width:none!important;margin:0!important;transform:none!important;visibility:visible!important';
+        d.appendChild(k); c.appendChild(d); piezas.push({ el: d, x: r.left + (x + .5) * w, y: r.top + (y + .5) * h, ida: false });
+      }
+    });
+    document.body.appendChild(c);
+    return { quita: function () { c.remove(); }, mueve: function (tx, ty, sorb) {
+      piezas.forEach(function (p) {
+        if (p.ida) return;
+        var X = p.x - tx, Y = p.y - ty, r0 = Math.hypot(X, Y) || 1, r2 = r0 * r0 - sorb;
+        if (r2 < 260) { p.ida = true; p.el.style.display = 'none'; return; }
+        var r = Math.sqrt(r2), g = .5 * Math.log((r0 * r0) / (r2 + 400)), a0 = Math.atan2(Y, X), a1 = a0 - g, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        var est = Math.min(5, r0 / r), fino = Math.max(.06, r / r0), giro = Math.max(-5, Math.min(5, r * (r0 / (r2 + 400) - 1 / r0)));
+        // columnas: radial y tangencial de salida, por filas radial y tangencial de llegada
+        var ax = c1 * est - s1 * giro, ay = s1 * est + c1 * giro, bx = -s1 * fino, by = c1 * fino;
+        p.el.style.transform = 'matrix(' + [ax * c0 - bx * s0, ay * c0 - by * s0, ax * s0 + bx * c0, ay * s0 + by * c0, tx + c1 * r - p.x, ty + s1 * r - p.y].map(function (n) { return n.toFixed(4); }).join(',') + ')';
+        p.el.style.opacity = Math.min(1, r / 90).toFixed(3);
+      });
+    } };
+  }
+
+  // Llenado: arriba de la linea del agua queda una copia de la pagina seria; debajo aparece la piscina ya montada.
+  function marea() {
+    var c = capa('seco'), marco = document.createElement('div'); marco.className = 'scroll-container';
+    c.appendChild(ap.cloneNode(true)); if (actual) marco.appendChild(actual.cloneNode(true)); c.appendChild(marco); c.appendChild(document.getElementById('header').cloneNode(true)); c.appendChild(document.querySelector('.panel-dots').cloneNode(true));
+    document.body.appendChild(c);
+    var bajo = [document.getElementById('header'), container, ap, document.querySelector('.panel-dots')], cajas = null;
+    return { quita: function () { c.remove(); bajo.forEach(function (e) { e.style.clipPath = ''; }); }, mueve: function (nivel, t) {
+      var W = innerWidth, H = innerHeight, P = [], i, x;
+      for (i = 0; i <= 26; i++) { x = W * i / 26; P.push([x, nivel + 9 * Math.sin(x * .011 + t * 2.6) + 5 * Math.sin(x * .023 - t * 3.7)]); }
+      function poli(dx, dy, borde) { return 'polygon(' + P.map(function (q) { return (q[0] - dx).toFixed(1) + 'px ' + (q[1] - dy).toFixed(1) + 'px'; }).join(',') + ',' + (W - dx) + 'px ' + (borde - dy) + 'px,' + -dx + 'px ' + (borde - dy) + 'px)'; }
+      c.style.clipPath = poli(0, 0, -40);
+      if (!cajas) cajas = bajo.map(function (e) { var r = e.getBoundingClientRect(); return [r.left, r.top]; });
+      bajo.forEach(function (e, k) { e.style.clipPath = poli(cajas[k][0], cajas[k][1], H + 60); });
+      tapon.style.setProperty('--nivel', Math.max(0, nivel) + 'px');
+    } };
+  }
+
+  if (tapon) {
+    if (raiz.classList.contains('seco')) rotula('pluma');
+    tapon.addEventListener('click', function () {
+      if (ocupado) return; ocupado = true;
+      var A = window.Agua, r = tapon.getBoundingClientRect(), x = r.left + r.width * .46, y = r.top + r.height * .56, ya = !A || reduceMotion.matches || !A.prueba.estado().superficie;
+      if (!raiz.classList.contains('seco')) {
+        ++pedido; clearTimeout(reloj);
+        if (actual) trae((actual.dataset.serio || actual.dataset.fotos || 'auditoria').split(',')[0]).catch(function () {});   // que ya este lista cuando baje el agua
+        tapon.classList.add('fuera');
+        var sale = function () { rotula('pluma'); tapon.classList.remove('fuera'); raiz.classList.remove('llega'); ocupado = false; muestraMensaje(); };
+        if (ya) { cambia(true); if (A) A.vacia(x, y, {}); sale(); return; }
+        setTimeout(function () {
+          var els = [document.getElementById('header')].concat(actual ? Array.prototype.slice.call(actual.querySelectorAll('.gota,.suelto,.cifras,.puestos')) : [], [document.querySelector('.panel-dots')]), m = baldosas(els);
+          raiz.classList.add('sorbiendo');
+          A.vacia(x, y, { paso: function (s) { m.mueve(x, y, s); }, medio: function () { raiz.classList.remove('sorbiendo'); raiz.classList.add('llega'); cambia(true); }, fin: function () { m.quita(); sale(); } });
+        }, 240);
+      } else {
+        var cierra = function () { rotula('tapon'); tapon.classList.remove('abierta'); ocupado = false; habla(); };
+        if (ya) { cambia(false); if (A) A.llena(x, y, {}); cierra(); return; }
+        tapon.style.setProperty('--nivel', innerHeight + 'px'); tapon.classList.add('abierta');
+        setTimeout(function () {
+          var m = marea(); m.mueve(innerHeight + 30, 0);
+          A.llena(r.left + 18, y, { paso: m.mueve, fin: function () { m.quita(); cierra(); } });
+          cambia(false);
+        }, 420);
+      }
+    });
+  }
 
   // ---- Copiar el correo ----
   var copia = document.querySelector('[data-copia]'), aviso = document.getElementById('aviso');

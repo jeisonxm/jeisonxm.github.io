@@ -20,6 +20,9 @@
  *   data-foco   zona que no se deshace (la cara), de 0 a 1 sobre la foto
  *   data-linea  altura de la linea del agua, de 0 a 1. Por encima no se deforma nada
  *   data-fija   aparicion del fondo: no se mueve con la pagina y va cambiando de foto
+ * Agua.vacia() y Agua.llena(): el tapon. El agua se va por un remolino y queda el modo sobrio (html.seco),
+ * con gotas que se secan solas; cuando no queda ninguna, el bucle se duerme y no gasta nada.
+ *
  * Si existe #container la pagina corre en horizontal y el agua se mece de lado.
  */
 (function () {
@@ -82,7 +85,17 @@
   ].join('\n');
 
   var FONDO = CAB + LUZ + '\n' + [
-    'uniform sampler2D uH,uLet,uMos; uniform vec2 uPx,uVista,uCorre,uBal; uniform vec4 uBurb[7],uCajaL; uniform float uProf,uAgit,uDpr,uBorde;',
+    'uniform sampler2D uH,uLet,uMos; uniform vec2 uPx,uVista,uCorre,uBal; uniform vec4 uBurb[7],uCajaL; uniform float uProf,uAgit,uDpr,uBorde,uNivel,uGir,uMoj,uSorb,uOrilla,uSube,uMuro; uniform vec2 uDren; uniform vec4 uGo[36];',
+    'float rn(vec2 p){ return texture(uRui,p).r; }',
+    'vec3 liso(vec2 px){ vec2 u=px/uVista; return mix(vec3(.085,.275,.590),vec3(.020,.085,.240),smoothstep(0.,1.1,length((u-vec2(.74,.12))*vec2(1.05,1.)))); }',
+    // sin agua: azul sobrio, la humedad que se va y las gotas que se secan
+    'vec3 seco(vec2 px){ vec3 k=liso(px); if(uMoj>0.) k+=vec3(.010,.030,.052)*uMoj*smoothstep(.25,.80,texture(uRui,px/4200.+.2).g);',
+    '  for(int i=0;i<36;i++){ vec4 g=uGo[i]; if(g.z<=.35) continue; vec2 e=(px-g.xy)/g.z; if(abs(e.x)>1.7||abs(e.y)>1.9) continue;',
+    '    e.y*=e.y<0.?1.+.24*g.w:.93; e+=.065*vec2(sin(e.y*2.2+g.w*40.),sin(e.x*1.9+g.w*17.)); float l=length(e),w=1.1/(g.z*uDpr),en=1.-smoothstep(1.-w,1.+w,l);',
+    '    k*=1.-.36*(1.-smoothstep(.70,1.35,length(e-vec2(.10,.30))))*(1.-en); if(en<=0.) continue;',
+    '    vec3 n=normalize(vec3(e,sqrt(max(0.,1.-l*l))+.25)),c=liso(px-e*g.z*6.)*1.12; c+=vec3(.26,.58,.92)*smoothstep(.05,1.,e.y)*(.25+.35*l); c*=1.-.42*smoothstep(.15,1.,-e.y)*l;',
+    '    c+=vec3(.80,.95,1.)*smoothstep(.74,1.,l)*.22; c=mix(c,vec3(1.),smoothstep(.90,.97,dot(n,normalize(vec3(-.45,-.55,.70))))*.95); k=mix(k,c,en); }',
+    '  return k; }',
     // mapa de altura del rotulo: distancia al borde, positiva dentro, en unidades del dibujo
     'float letra(vec2 p){ vec2 q=(p-uCajaL.xy)/uCajaL.zw; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.) return -22.; return (textureLod(uLet,q,0.).r-.5)*44.; }',
     'vec2 pend(vec2 px){ vec2 u=vec2(px.x/uVista.x,1.-px.y/uVista.y),e=uPx*2.4;',
@@ -103,12 +116,19 @@
     // destellos del sol: solo las caritas de agua que lo miran de frente
     '  float so=dot(normalize(vec3(-g*.62,1.)),normalize(vec3(-.52,-.60,.92))); k+=vec3(1.,.99,.95)*(smoothstep(.972,.998,so)*.42+smoothstep(.9965,.9996,so)*.9);',
     '  return k; }',
-    'void main(){ vec2 px=vec2(v.x,1.-v.y)*uVista,s=px; float bor=0.,esp=0.,den=0.;',
-    '  for(int i=0;i<7;i++){ vec4 u=uBurb[i]; vec2 d=(px-u.xy)/u.z; float r=length(d); if(r<1.){ s=px-d*u.z*(.70*r*r*r+.16); den=1.;',
+    'void main(){ vec2 px=vec2(v.x,1.-v.y)*uVista,s=px; float bor=0.,esp=0.,den=0.,ori=9e3,R=0.; float gr=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/255.;',
+    '  if(uNivel<=0.){ o=vec4(seco(px)+gr,1.); return; }',
+    // el desague: un sumidero que ademas gira. Lo que ahora esta a distancia R venia de sqrt(R*R+c): por eso todo se
+    // estira hacia el tapon y se enrosca. script.js mueve la pagina con la MISMA formula
+    '  if(uSorb>0.){ vec2 D=px-uDren; R=length(D); float q=sqrt(R*R+uSorb),a=.50*log((R*R+uSorb)/(R*R+400.)),c=cos(a),n=sin(a);',
+    '    s=uDren+mat2(c,n,-n,c)*D/max(R,1.)*q; ori=uOrilla-R+(rn(px/1500.+uT*.004)-.47)*uOrilla*.26*smoothstep(0.,.1,uSorb/(uOrilla*uOrilla+uSorb)); if(ori<-2.){ o=vec4(seco(px)+gr,1.); return; } }',
+    // la pluma: el agua sube con olas. La misma linea recorta la pagina en script.js
+    '  if(uSube>-9e3){ ori=px.y-(uSube+9.*sin(px.x*.011+uT*2.6)+5.*sin(px.x*.023-uT*3.7)); if(ori<-2.){ o=vec4(seco(px)+gr,1.); return; } }',
+    '  for(int i=0;i<7;i++){ vec4 u=uBurb[i]; vec2 d=(px-u.xy)/u.z; float r=length(d); if(r<1.&&uSorb<=0.){ s-=d*u.z*(.70*r*r*r+.16); den=1.;',
     '    bor=max(bor,smoothstep(.76,.965,r)*(1.-smoothstep(1.-2./(u.z*uDpr),1.,r)));',
     '    esp=max(esp,max(1.-smoothstep(.04,.20,length((d-vec2(-.40,-.46))*vec2(1.,1.5))),.5*(1.-smoothstep(.02,.10,length(d-vec2(.40,.50)))))); } }',
     '  vec2 g=pend(s),gl=vec2(0); float dl=-22.,som=0.,al=0.,un=uCajaL.z/(uCajaL.z>uCajaL.w*2.?952.:631.);',
-    '  if(uCajaL.z>0.&&px.y>uCajaL.y-60.&&px.y<uCajaL.y+uCajaL.w+60.){',
+    '  if(uCajaL.z>0.&&(uNivel<1.||(px.y>uCajaL.y-60.&&px.y<uCajaL.y+uCajaL.w+60.))){',
     // las ondas y el oleaje empujan las letras: son parte del agua
     '    vec2 q=s-g*vec2(7.,9.)*un*clamp(un*1.1,.45,1.)+vec2(sin(px.y*.02/un+uT*1.15)*3.4,cos(px.x*.011/un+uT*.95)*6.)*un; dl=letra(q);',
     '    som=smoothstep(-15.,12.,letra(q-vec2(9.,20.)*un)); float aa=.8/(un*uDpr); al=smoothstep(-aa,aa,dl);',
@@ -122,8 +142,13 @@
     // hondo: azul profundo con la luz mas tenue
     '  k=mix(k,vec3(.006,.10,.36)+k*.34,uProf);',
     // el muro de la piscina bajo la barra: sombra y la raya brillante donde el agua lo toca
-    '  if(uBorde>0.){ float y=px.y-uBorde-g.x*3.5-g.y*2.; k*=1.-.50*exp(-max(y,0.)/22.); k=mix(k,vec3(.92,.99,1.),(1.-smoothstep(.6,2.4,abs(y-5.)))*.75); }',
-    '  k+=den*.03+vec3(.78,.94,1.)*bor*.62+esp*.9; o=vec4(k+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/255.,1.); }'
+    '  if(uBorde>0.&&uMuro>0.){ float y=px.y-uBorde-g.x*3.5-g.y*2.; k*=1.-.50*uMuro*exp(-max(y,0.)/22.); k=mix(k,vec3(.92,.99,1.),uMuro*(1.-smoothstep(.6,2.4,abs(y-5.)))*.75); }',
+    '  k+=den*.03+vec3(.78,.94,1.)*bor*.62+esp*.9;',
+    '  if(uNivel<1.){ vec2 D=px-uDren; float ho=uGir*(1.-smoothstep(0.,1.,R/(26.+44.*uGir)));',
+    '    k+=vec3(.55,.80,.90)*uGir*smoothstep(.35,1.,sin(atan(D.y,D.x)*3.+log(R+9.)*7.5+uT*10.))*exp(-R/170.)*.50; k=mix(k,vec3(.008,.045,.15),ho*.94);',
+    // cerca de la orilla hay poca agua: se ve lo de abajo. Y la orilla lleva espuma
+    '    vec3 q=seco(px); k=mix(mix(q,k,.5),k,smoothstep(0.,80.,ori)); if(uSube>-9e3) k=mix(k,vec3(.86,.97,1.),smoothstep(.50,.68,rn(px/210.+vec2(0.,uT*.11)))*exp(-ori/95.)*.75); k=mix(k,vec3(.93,.985,1.),clamp((1.-smoothstep(0.,15.,abs(ori-6.)))*(.35+.95*rn(px/280.+uT*.03)),0.,1.)*.8); k=mix(q,k,smoothstep(-1.5,1.5,ori)); }',
+    '  o=vec4(k+gr,1.); }'
   ].join('\n');
 
   // -- fluido de cada foto. uv con el origen ABAJO; velocidad en altos de lienzo por segundo
@@ -161,14 +186,16 @@
     '  o=vec4(clamp(s,-1.5,1.5),1); }'
   ].join('\n');
   var FOTO = CAB + LUZ + '\n' + ZONA + '\n' + [
-    'uniform sampler2D uS,uA; uniform vec4 uCorA; uniform float uAltoPx,uRecorte;',
+    'uniform sampler2D uS,uA; uniform vec4 uCorA,uLienzo; uniform float uAltoPx,uRecorte,uSorb; uniform vec2 uDren;',
     'float fbm(vec2 p){ return texture(uRui,p*.125).r; }',
     'vec4 toma(vec2 b){',
     '  float m; if(uRecorte>.5) m=step(0.,b.x)*step(b.x,1.)*step(0.,b.y)*step(b.y,1.);',
     '  else { vec2 q=abs(b-.5)*2.,q2=q*q; float f=fbm(b*vec2(uAsp,1.)*4.2+vec2(uT*.045,-uT*.03))-.47; float r=pow(q2.x*q2.x*q.x+q2.y*q2.y*q.y+1e-6,.2); m=1.-smoothstep(.72,1.02,r+f*.42); }',
     '  return m<=.002?vec4(0.):texture(uA,uCorA.xy+clamp(b,0.,1.)*uCorA.zw)*m; }',
-    'void main(){ vec2 b=caja(v); if(uLinea>=0.&&(b.x<-.2||b.x>1.2||b.y>1.2||b.y<-.02)){ o=vec4(0); return; }',
-    '  vec3 s=texture(uS,v).xyz; float z=zona(v), dis=clamp(uDis*(.55+.45*z)+s.z*.75,0.,1.);',
+    'void main(){ vec2 vv=v; if(uSorb>0.){ vec2 D=uLienzo.xy+vec2(v.x,1.-v.y)*uLienzo.zw-uDren; float R=length(D),q=sqrt(R*R+uSorb),a=.50*log((R*R+uSorb)/(R*R+400.)),c=cos(a),n=sin(a);',
+    '    vec2 S=(uDren+mat2(c,n,-n,c)*D/max(R,1.)*q-uLienzo.xy)/uLienzo.zw; vv=vec2(S.x,1.-S.y); if(vv.x<0.||vv.x>1.||vv.y<0.||vv.y>1.){ o=vec4(0); return; } }',
+    '  vec2 b=caja(vv); if(uLinea>=0.&&(b.x<-.2||b.x>1.2||b.y>1.2||b.y<-.02)){ o=vec4(0); return; }',
+    '  vec3 s=texture(uS,vv).xyz; float z=zona(vv), dis=clamp(uDis*(.55+.45*z)+s.z*.75,0.,1.);',
     '  vec2 px=vec2(b.x*uAsp*uMar.z/uMar.w,b.y)*uAltoPx; float h=1.;',
     '  if(uLinea>=0.){ float w=uLinea+(sin(px.x*.021+uT*1.5)*3.4+sin(px.x*.047-uT*2.1)*1.8)/uAltoPx; h=(b.y-w)*uAltoPx; }',
     '  float hum=smoothstep(0.,1.5,h); vec2 g=mar(px/900.)+mar(px/300.+.21)*.42;',
@@ -252,7 +279,7 @@
   var hondura = +document.body.dataset.hondura || 0, metaHondura = hondura;
   // burbujas sueltas por los bordes, para no cruzar los textos: x, y, radio, velocidad
   var BURB = [[.045, .22, 30, .021], [.93, .16, 17, .034], [.965, .62, 38, .017], [.025, .71, 15, .041], [.085, .93, 23, .027], [.89, .87, 13, .038], [.52, .10, 11, .031]];
-  var dBurb = new Float32Array(28), dGota = new Float32Array(16);
+  var dBurb = new Float32Array(28), dGo = new Float32Array(144), dGota = new Float32Array(16);
 
   var elNombre = document.getElementById('nombre'), letra = null;
   var SUAVE = CAB + 'uniform sampler2D uX; uniform vec2 uPx; void main(){ float s=0.,k=0.; for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ float w=exp(-float(x*x+y*y)*.32); s+=texture(uX,v+vec2(x,y)*uPx).r*w; k+=w; } o=vec4(s/k); }';
@@ -301,6 +328,7 @@
     f.f('uBal', cont ? bal : balX, cont ? balX : bal); f.f('uCorre', cont ? s : 0, cont ? 0 : s); f.f('uBorde', elBorde ? elBorde.getBoundingClientRect().bottom : 0);
     var n = letra && elNombre.getBoundingClientRect(), ve = n && n.right > -60 && n.left < W + 60 && n.bottom > -60 && n.top < H + 60;
     f.f('uCajaL', ve ? n.left : 0, ve ? n.top : 0, ve ? n.width : 0, ve ? n.height : 0); f.t('uLet', letra ? letra.t : sup.c.ruido, 1);
+    f.f('uNivel', nv); f.f('uSorb', sorb); f.f('uOrilla', orilla); f.f('uSube', altura); f.f('uMuro', muro); f.f('uGir', giro); f.f('uMoj', moj); f.f('uDren', dren[0], dren[1]); gl.uniform4fv(f.u('uGo[0]'), dGo);
     gl.uniform4fv(f.u('uBurb[0]'), dBurb); f.t('uH', sup.h.a.t, 0); sup.c.luces(f, 2); f.t('uMos', sup.mos.t, 5); sup.c.dibuja(null, w, h);
   }
 
@@ -370,7 +398,7 @@
     if (lz.width < w || lz.height < h) { lz.width = Math.max(lz.width, w); lz.height = Math.max(lz.height, h); }
     if (f.lienzo.width !== w || f.lienzo.height !== h) { f.lienzo.width = w; f.lienzo.height = h; }
     var p = F.foto, a = f.linea >= 0 ? [0, 0, 1, 1] : corte(f.tex, f.cajaAsp); p.usa(); comunes(p, f, t); p.t('uS', f.s.a.t, 0); p.t('uA', f.tex.t, 1); F.c.luces(p, 2);
-    p.f('uCorA', a[0], a[1], a[2], a[3]); p.f('uAltoPx', f.r.height * f.mar[3]); p.f('uRecorte', f.linea >= 0 ? 1 : 0);
+    p.f('uCorA', a[0], a[1], a[2], a[3]); p.f('uAltoPx', f.r.height * f.mar[3]); p.f('uRecorte', f.linea >= 0 ? 1 : 0); p.f('uSorb', sorb); p.f('uDren', dren[0], dren[1]); p.f('uLienzo', f.r.left, f.r.top, f.r.width, f.r.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); F.c.dibuja(null, w, h);
     f.ctx.clearRect(0, 0, w, h); f.ctx.drawImage(lz, 0, lz.height - h, w, h, 0, 0, w, h);
     if (!f.el.classList.contains('viva')) f.el.classList.add('viva');       // recien ahora se oculta el <img>
@@ -379,7 +407,7 @@
   // Aparicion del fondo: la foto que hay se deshace del todo, cambia (y con `alCambiar`, de sitio) y se junta la nueva.
   // Sin `img`, se deshace y no vuelve. Devuelve false si no hay simulacion, para que la pagina lo resuelva con CSS.
   function aparece(el, img, foco, alCambiar) {
-    var f = fotos.filter(function (x) { return x.el === el; })[0]; if (!f) return false;
+    var f = fotos.filter(function (x) { return x.el === el; })[0]; if (!f || serio) return false;
     if (f.sig) fot.c.gl.deleteTexture(f.sig.t);
     f.sig = img ? sube(img) : null; f.focoSig = foco || f.foco; f.alCambiar = alCambiar; f.metaDis = 1;
     if (!vivo) { if (f.sig) termina(f); else f.dis = 1; fijo(); }
@@ -396,6 +424,51 @@
     simulaFoto(f, t, dt);
   }
 
+  // ------------------------------------------------------------------ el tapon
+  // nv: 1 piscina llena, 0 seca, en medio mientras cambia. serio: ya se cambio al modo sobrio
+  // sorb: cuanto se ha tragado el sumidero (px al cuadrado). orilla: radio del agua que queda. altura: hasta donde ha subido el agua al llenar
+  var nv = 1, giro = 0, moj = 0, sorb = 0, orilla = 9e3, altura = -1e4, muro = 1, alcance = 0, cada = null, dren = [0, 0], fase = 'llena', tF = 0, serio = false, medio = null, fin = null, goteo = [], dormido = false;
+  function tramo(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function brota() {
+    var W = innerWidth, H = innerHeight, k = W < 900 ? .85 : 1; goteo = [];
+    for (var i = 0; i < 36; i++) goteo.push({ x: Math.random() * W, y: H * (.1 + Math.random() * .88), r: (2.4 + 8.6 * Math.pow(Math.random(), 1.8)) * k, w: Math.random(), edad: 0, vida: 7 + Math.random() * 21 });
+  }
+  function llama(n) { var f = n === 'medio' ? medio : fin; if (n === 'medio') medio = null; else fin = null; if (f) f(); }
+  function corre(dt) {
+    if (fase === 'vaciando') {
+      tF = Math.min(1, tF + dt / 4.2); var g = Math.pow(Math.max(0, (tF - .03) / .97), 1.75); nv = .5; giro = tramo(0, .20, tF) * (1 - tramo(.93, 1, tF));
+      sorb = alcance * alcance * g; orilla = alcance * Math.sqrt(Math.max(0, 1 - g)); muro = 1 - tramo(0, .12, tF); agit = Math.min(1.4, agit + dt);
+      if (cada) cada(sorb);
+      if (g > .76 && medio) { serio = true; brota(); moj = 1; fotos.forEach(function (f) { if (f.fija) f.lienzo.style.cssText = ''; }); llama('medio'); }
+      if (tF >= 1) { nv = 0; giro = 0; sorb = 0; orilla = 9e3; fase = 'seca'; llama('fin'); }
+    } else if (fase === 'llenando') {
+      tF = Math.min(1, tF + dt / 4.6); nv = .5; agit = 1.2; moj = Math.max(0, moj - dt); muro = tramo(.86, 1, tF);
+      altura = innerHeight + 30 - (innerHeight + 70) * (tF * .55 + tramo(0, 1, tF) * .45);
+      if (Math.random() < dt * 16) onda(dren[0] + (Math.random() - .5) * 60, Math.max(8, altura + 14 + Math.random() * 20), -.32, 15);
+      if (Math.random() < dt * 7) onda(Math.random() * innerWidth, altura + 20 + Math.random() * 60, .14, 22);
+      if (cada) cada(altura, reloj + 20);
+      if (tF >= 1) { nv = 1; altura = -1e4; muro = 1; goteo = []; dGo.fill(0); fase = 'llena'; llama('fin'); }
+    }
+    if (goteo.length) {
+      if (fase === 'seca') moj = Math.max(0, moj - dt / 15);
+      dGo.fill(0); goteo = goteo.filter(function (g) { return g.edad < g.vida; });
+      goteo.forEach(function (g, i) { g.edad += dt; if (g.r > 6.5 && g.edad < 2.6) g.y += dt * g.r * 2.4; dGo.set([g.x, g.y, g.r * Math.sqrt(Math.max(0, 1 - g.edad / g.vida)), g.w], i * 4); });
+      if (!goteo.length && fase === 'seca') { moj = 0; dGo.fill(0); }
+    }
+  }
+  // op.paso se llama en cada cuadro para que la pagina se mueva con el agua; op.medio al pasar a serio; op.fin al acabar
+  function cambiaNivel(a, x, y, op) {
+    if (fase === 'vaciando' || fase === 'llenando') return;
+    dren = [x, y]; cada = op.paso; medio = op.medio; fin = op.fin; tF = 0; dormido = false;
+    alcance = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.12;
+    if (!sup || quieto.matches) { nv = a === 'vaciando' ? 0 : 1; serio = !nv; fase = nv ? 'llena' : 'seca'; goteo = []; dGo.fill(0); moj = 0; llama('medio'); llama('fin'); if (!vivo) fijo(); return; }
+    if (a === 'llenando') { serio = false; fotos.forEach(function (f) { if (f.fija) { f.dis = 1; f.metaDis = 1; } }); }
+    // la foto del fondo tiene un lienzo chico: para que viaje hasta el tapon, su lienzo pasa a ser toda la ventana
+    else fotos.forEach(function (f) { if (!f.fija || !f.tex) return; var q = f.el.getBoundingClientRect(); f.lienzo.style.cssText = 'left:' + -q.left + 'px;top:' + -q.top + 'px;width:' + innerWidth + 'px;height:' + innerHeight + 'px'; });
+    fase = a; arranca();
+  }
+  try { if (sessionStorage.getItem('jeison-modo') === 'serio') { nv = 0; serio = true; fase = 'seca'; document.documentElement.classList.add('seco'); } } catch (e) { /* modo privado */ }
+
   // ------------------------------------------------------------------ bucle
   // el vaiven: un resorte flojo al que empuja el scroll. Lo que flota se mece con el mismo valor
   var bal = 0, vBal = 0, balX = 0, agit = 0, ola = 0, olaDesde = 0, reloj = 0, flotan = [];
@@ -406,20 +479,21 @@
     if (Math.abs(ds) > 1) { olaDesde = cont ? (ds > 0 ? 1 : 0) : (ds > 0 ? 0 : 1); ola = Math.max(-.16, Math.min(.16, ds / L * 1.2)); }
     reloj += dt * (1 + agit * .7);
     for (i = 0; i < flotan.length; i++) {
-      f = flotan[i]; if (!f.visto) continue; y = bal * f.peso; q = Math.abs(y) < .15; if (q && f.en0) continue; f.en0 = q;
+      f = flotan[i]; if (!f.visto) continue; y = serio ? 0 : bal * f.peso; q = Math.abs(y) < .15; if (q && f.en0) continue; f.en0 = q;
       f.el.style.transform = q ? '' : 'translate3d(' + (cont ? y : balX * f.peso * .5).toFixed(2) + 'px,' + (cont ? balX * f.peso * .5 : y).toFixed(2) + 'px,0) rotate(' + (balX * f.peso * .05).toFixed(3) + 'deg)';
     }
   }
   var vivo = false, raf = 0, ultimo = 0, desde = 0, lentos = 0, holgado = 0, paciencia = 9000, prevScroll = sc();
   function paso(t, dt, ciego) {
-    var ds = sc() - prevScroll; prevScroll = sc(); mece(ds, dt); t = reloj;
+    var ds = sc() - prevScroll; prevScroll = sc(); mece(ds, dt); corre(dt); t = reloj;
     hondura += (metaHondura - hondura) * (1 - Math.exp(-dt * 3));
     if (sup) {
       // paso fijo de 1/60: las ondas van igual de rapido en una pantalla de 60 que en una de 120
-      acum = Math.min(acum + dt, .05); for (var n = 0; acum >= 1 / 60 - 1e-4 && n < 3; n++) { simulaSuperficie(t); acum -= 1 / 60; }
+      if (nv > 0) acum = Math.min(acum + dt, .05); else acum = 0;
+      for (var n = 0; acum >= 1 / 60 - 1e-4 && n < 3; n++) { simulaSuperficie(t); acum -= 1 / 60; }
       if (!ciego) pintaSuperficie(t);
     }
-    if (fot) fotos.forEach(function (f) {
+    if (fot && !(serio && nv <= 0)) fotos.forEach(function (f) {
       if (!f.visto || (f.fija && !f.sig && (!f.tex || (f.metaDis && f.dis > .985))) || !midefoto(f)) return;
       f.emp = Math.max(-.16, Math.min(.16, ds / (cont ? innerWidth : f.r.height) * (f.fija ? .30 : .55)));
       avanzaFoto(f, t, dt); if (!ciego && f.tex) pintaFoto(f, t);
@@ -437,14 +511,16 @@
       else if (nivel && holgado > (nivel === 1 ? paciencia : 6000)) { nivel--; holgado = 0; lentos = 0; }
     }
     paso(0, Math.min(.05, Math.max(.004, d / 1000)));
+    // seca y sin gotas: no queda nada que mover, el bucle descansa hasta que se abra la pluma
+    if (fase === 'seca' && !goteo.length && Math.abs(bal) < .1) { dormido = true; vivo = false; cancelAnimationFrame(raf); }
   }
   function fijo() {
     hondura = metaHondura;
     if (sup) pintaSuperficie(3);
-    if (fot) fotos.forEach(function (f) { if (f.sig) termina(f); f.dis = f.metaDis; if (f.tex && midefoto(f) && f.r.right > 0 && f.r.left < innerWidth && f.r.bottom > 0 && f.r.top < innerHeight) pintaFoto(f, 3); });
+    if (fot && !serio) fotos.forEach(function (f) { if (f.sig) termina(f); f.dis = f.metaDis; if (f.tex && midefoto(f) && f.r.right > 0 && f.r.left < innerWidth && f.r.bottom > 0 && f.r.top < innerHeight) pintaFoto(f, 3); });
   }
   var pend = 0; function fijoLuego() { if (vivo || pend) return; pend = requestAnimationFrame(function () { pend = 0; if (!vivo) fijo(); }); }
-  function arranca() { cancelAnimationFrame(raf); vivo = !document.hidden && !quieto.matches; ultimo = 0; desde = 0; if (vivo) raf = requestAnimationFrame(cuadro); else if (!document.hidden) fijo(); }
+  function arranca() { cancelAnimationFrame(raf); vivo = !document.hidden && !quieto.matches && !dormido; ultimo = 0; desde = 0; if (vivo) raf = requestAnimationFrame(cuadro); else if (!document.hidden) fijo(); }
 
   function onda(x, y, fuerza, radio) { if (gotas.length < 12) gotas.push({ x: x, y: y, r: radio || 16, f: fuerza }); }
   function toca(x, y, dx, dy, radio) {
@@ -453,10 +529,12 @@
 
   window.Agua = {
     quieta: function () { return quieto.matches; },
+    vacia: function (x, y, op) { cambiaNivel('vaciando', x, y, op); }, llena: function (x, y, op) { cambiaNivel('llenando', x, y, op); },
+    seria: function () { return serio; },
     onda: onda, aparece: aparece, hondura: function (v) { metaHondura = v; if (!vivo) fijoLuego(); },
     // para las pruebas: avanzar la fisica a mano, sin reloj
     prueba: {
-      para: function () { vivo = false; cancelAnimationFrame(raf); }, paso: paso, estado: function () { return { superficie: !!sup, fotos: fotos.length, nivel: nivel, hondura: hondura, vaiven: bal, finura: finura(), letra: !!letra }; },
+      para: function () { vivo = false; cancelAnimationFrame(raf); }, paso: paso, estado: function () { return { superficie: !!sup, fotos: fotos.length, nivel: nivel, hondura: hondura, vaiven: bal, finura: finura(), letra: !!letra, fase: fase, nv: nv, gotas: goteo.length }; },
       toca: function (x, y, dx, dy) { toca(x, y, dx, dy, .1); },
       // cuanto esta corrida la foto, en fraccion del lienzo: media en el borde, en el centro y en la cara
       movido: function (el) {
